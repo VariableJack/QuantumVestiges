@@ -86,4 +86,17 @@ public class ProductsDAO {
             logger.info("Finished running SQL query in {} ms", Utility.getElapsedTime(startDate));
         }
     }
+
+    public void setReleaseSchedule(@NonNull ProductDAODTO input) {
+        final Date startDate = new Date();
+        logger.info("Setting release schedule {}", input);
+        try {
+            mapper.setReleaseSchedule(input);
+        } catch (Exception e) {
+            logger.error("setReleaseSchedule failed due to ", e);
+            throw e;
+        } finally {
+            logger.info("Finished running SQL query in {} ms", Utility.getElapsedTime(startDate));
+        }
+    }
 }

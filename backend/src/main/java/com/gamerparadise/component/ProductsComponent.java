@@ -79,7 +79,7 @@ public class ProductsComponent {
         return output;
     }
 
-    public ProductComponentDTO insertProduct(@NonNull ProductComponentDTO input) {
+    public ProductComponentDTO uploadProduct(@NonNull ProductComponentDTO input) {
         final ProductComponentDTO product = productsBuilder.getProductByFilters(input);
         final String productName = product.getProductName();
         if (Objects.nonNull(product)) {

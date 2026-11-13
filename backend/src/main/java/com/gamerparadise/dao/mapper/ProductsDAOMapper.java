@@ -17,4 +17,5 @@ public interface ProductsDAOMapper {
     public void insertProduct(@Param("product") @NonNull ProductDAODTO product);
     public List<ProductDAODTO> getProductsByOwner(@Param("username") @NonNull String username);
     public void releaseProduct(@Param("product") @NonNull ProductDAODTO product);
+    public void setReleaseSchedule(@Param("product") @NonNull ProductDAODTO product);
 }

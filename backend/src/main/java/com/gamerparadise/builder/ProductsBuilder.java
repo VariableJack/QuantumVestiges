@@ -47,7 +47,11 @@ public class ProductsBuilder {
 
     public ProductComponentDTO insertProduct(@NonNull ProductComponentDTO input, @NonNull String franchiseName) {
         final ProductDAODTO daoInput = productsBuilderConverter.convertProductComponentDTOToDAODTO(input, franchiseName);
-        final ProductComponentDTO output = productsBuilderConverter.convertProductDAODTOToComponentDTO(productsDAO.insertProduct(daoInput));
+        final ProductDAODTO daoOutput = productsDAO.insertProduct(daoInput);
+        if (Objects.nonNull(daoOutput.getReleaseDate().getTime())) {
+            productsDAO.setReleaseSchedule(daoOutput);
+        }
+        final ProductComponentDTO output = productsBuilderConverter.convertProductDAODTOToComponentDTO(daoOutput);
         return output;
     }
 

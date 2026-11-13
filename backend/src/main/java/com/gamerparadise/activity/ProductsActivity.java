@@ -33,7 +33,7 @@ import com.gamerparadise.component.dto.GetFileNamesForGameOutputComponentDTO;
 import com.gamerparadise.component.dto.GetInstallerOutputComponentDTO;
 
 import com.gamerparadise.controller.objects.PublicEndpoint;
-
+import com.gamerparadise.shared.Constants;
 @RestController
 public class ProductsActivity {
     @Autowired
@@ -86,7 +86,9 @@ public class ProductsActivity {
         logger.info("Beginning to process uploadProduct with input {} for user {} under group", input, username, group);
         final ProductComponentDTO convertedInput = productsActivityConverter.convertProductActivityDTOToComponentDTO(input);
         convertedInput.setOwner(username);
-        final ProductComponentDTO output = productsComponent.insertProduct(convertedInput);
+        final boolean shouldSetReleaseDate = convertedInput.getReleaseDate().getTime() == 0 && convertedInput.getReleaseState().equals(Constants.DEVELOPMENT);
+        convertedInput.setReleaseDate(shouldSetReleaseDate ? null : convertedInput.getReleaseDate());
+        final ProductComponentDTO output = productsComponent.uploadProduct(convertedInput);
         final ProductActivityDTO convertedOutput = productsActivityConverter.convertProductComponentDTOToActivityDTO(output);
         logger.info("Finished processing uploadProduct on {}", convertedOutput);
         return convertedOutput;
@@ -132,6 +134,10 @@ public class ProductsActivity {
         if (!group.equals("admin")) {
             logger.warn("User {} cannot release a product", username);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to release a product");
+        }
+        if (!input.getOwner().equals(username)) {
+            logger.warn("User {} cannot release a product not associated with them", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to release a product not your own");
         }
         logger.info("Beginning to process releaseProduct with input {} for user {} under group", input, username, group);
         final ProductComponentDTO convertedInput = productsActivityConverter.convertProductActivityDTOToComponentDTO(input);

@@ -47,10 +47,10 @@
             description,
             thumbnail,
             assets,
-            <if test="product.releaseState != null">
-                release_date,
-                release_state,
+            <if test="product.releaseDate != null">
+                #{product.releaseDate},
             </if>
+            release_state,
             owner,
             price
         )
@@ -63,12 +63,24 @@
             #{product.description},
             #{product.thumbnail},
             #{product.assets},
-            <if test="product.releaseState != null">
-                CURRENT_DATE(),
-                product.releaseState,
+            <if test="product.releaseDate != null">
+                #{product.releaseDate},
             </if>
+            #{product.releaseState},
             #{owner},
             #{product.price}
+        );
+    </insert>
+
+    <insert id="setReleaseSchedule" parameterType="ProductDAODTO"
+        useGeneratedKeys="true" keyColumn="product_id" keyProperty="productId">
+        INSERT INTO release_schedule(
+            product_id,
+            release_date
+        )
+        VALUES(
+            #{product.productId},
+            #{product.releaseDate}
         );
     </insert>
 
