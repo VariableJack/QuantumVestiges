@@ -148,8 +148,8 @@ const DiscussionComponent = props => {
 
 const DiscussionWrapper = props => {
     const dispatch = useDispatch()
-    const { username, type } = props
-    const { group } = useSelector(state => state.userReducer)
+    const { type } = props
+    const { username, group } = useSelector(state => state.userReducer)
     const { supportRequests, bugReports, discussionThreads } = useSelector(
         state => state.requestsReducer,
     )
@@ -178,8 +178,10 @@ const DiscussionWrapper = props => {
             let response = []
             switch (type) {
                 case FORUM_PAGES.SUPPORT:
-                    response = await triggerGetSupportRequests().unwrap()
-                    dispatch(setSupportRequests(response))
+                    if (username) {
+                        response = await triggerGetSupportRequests().unwrap()
+                        dispatch(setSupportRequests(response))
+                    }
                     break
                 case FORUM_PAGES.BUG_REPORT:
                     response = await triggerGetBugReport().unwrap()
@@ -242,17 +244,23 @@ const DiscussionWrapper = props => {
     const isSuccessArray = []
     createFlashbarMessages({ isLoadingArray, isErrorArray, isSuccessArray, dispatch })
     return (
-        <DiscussionComponent
-            type={type}
-            baseTitle={FORUM_PAGE_ITEMS[type].baseTitle(group)}
-            data={
-                (type === FORUM_PAGES.SUPPORT && supportRequests) ||
-                (type === FORUM_PAGES.DISCUSSION && discussionThreads) ||
-                (type === FORUM_PAGES.BUG_REPORT && bugReports) ||
-                []
-            }
-            username={username}
-        />
+        <>
+            {(!username && type === FORUM_PAGES.SUPPORT && (
+                <h2>You need to be logged in to view this page</h2>
+            )) || (
+                <DiscussionComponent
+                    type={type}
+                    baseTitle={FORUM_PAGE_ITEMS[type].baseTitle(group)}
+                    data={
+                        (type === FORUM_PAGES.SUPPORT && supportRequests) ||
+                        (type === FORUM_PAGES.DISCUSSION && discussionThreads) ||
+                        (type === FORUM_PAGES.BUG_REPORT && bugReports) ||
+                        []
+                    }
+                    username={username}
+                />
+            )}
+        </>
     )
 }
 

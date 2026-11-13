@@ -162,7 +162,7 @@ const DiscussionWrapperDetailed = props => {
     const dispatch = useDispatch()
     const threadId = window.location.pathname.split('/')[2]
     const { type } = props
-
+    const { username } = useSelector(state => state.userReducer)
     const { bugReports, supportRequests } = useSelector(state => state.requestsReducer)
     const [
         triggerGetSupportRequest,
@@ -446,7 +446,9 @@ const DiscussionWrapperDetailed = props => {
         try {
             switch (type) {
                 case FORUM_PAGES.SUPPORT:
-                    response = await triggerGetSupportRequest({ threadId }).unwrap()
+                    if (username) {
+                        response = await triggerGetSupportRequest({ threadId }).unwrap()
+                    }
                     break
                 case FORUM_PAGES.BUG_REPORT:
                     response = await triggerGetBugReport({ threadId }).unwrap()
@@ -592,13 +594,19 @@ const DiscussionWrapperDetailed = props => {
         } catch (e) {}
     }
     return (
-        <DiscussionDetailed
-            data={data}
-            type={type}
-            submitAction={handleSubmitAndSave}
-            closeAction={closeAction}
-            reopenAction={reopenAction}
-        />
+        <>
+            {(!username && type === FORUM_PAGES.SUPPORT && (
+                <h2>You need to be logged in to view this page</h2>
+            )) || (
+                <DiscussionDetailed
+                    data={data}
+                    type={type}
+                    submitAction={handleSubmitAndSave}
+                    closeAction={closeAction}
+                    reopenAction={reopenAction}
+                />
+            )}
+        </>
     )
 }
 

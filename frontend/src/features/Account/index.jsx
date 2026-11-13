@@ -276,6 +276,8 @@ const Account = props => {
     }
     useEffect(() => {
         if (auth.isAuthenticated) {
+            const accessToken = auth.user.access_token
+            localStorage.setItem('accessToken', accessToken)
             getAccountDetails()
             getOrderHistory()
         }

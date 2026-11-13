@@ -127,7 +127,6 @@ const RouterWrapper = props => {
     useEffect(() => {
         if (auth.isAuthenticated) {
             const username = auth.user.profile['cognito:username']
-            const accessToken = auth.user.access_token
             const groups = auth.user.profile['cognito:groups']
             dispatch(setUsername(username))
             if (groups && groups.length) {
@@ -135,11 +134,10 @@ const RouterWrapper = props => {
             } else {
                 dispatch(setGroup('user'))
             }
-            localStorage.setItem('accessToken', accessToken)
-
             getDetails(auth)
         }
     }, [auth])
+
     return (
         <Router>
             <Routes>

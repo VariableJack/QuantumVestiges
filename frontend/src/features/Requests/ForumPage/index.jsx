@@ -61,8 +61,10 @@ const ForumPage = () => {
     ] = useLazyGetDiscussionThreadsQuery()
     const getRequests = async () => {
         try {
-            const supportRequestResponse = await triggerGetSupportRequests().unwrap()
-            dispatch(setSupportRequests(supportRequestResponse))
+            if (username) {
+                const supportRequestResponse = await triggerGetSupportRequests().unwrap()
+                dispatch(setSupportRequests(supportRequestResponse))
+            }
         } catch (e) {
             dispatch(setSupportRequests([]))
         }
@@ -146,11 +148,33 @@ const ForumPage = () => {
                 return (
                     <div>
                         <h1>{FORUM_PAGE_ITEMS[type].recentText()} (Open)</h1>
-                        <a href={`${FORUM_PAGE_ITEMS[type].createUrl()}`}>
-                            <button className="forum-button">
-                                {FORUM_PAGE_ITEMS[type].submitButtonText()}
-                            </button>
-                        </a>
+                        <span id={type} style={{ position: 'relative' }}>
+                            <a href={`${FORUM_PAGE_ITEMS[type].createUrl()}`}>
+                                <button
+                                    className="forum-button"
+                                    disabled={!username}
+                                    onMouseOver={() => {
+                                        if (!username) {
+                                            document
+                                                .getElementById(`${type}-popover`)
+                                                .classList.add('show')
+                                        }
+                                    }}
+                                    onMouseLeave={() => {
+                                        if (!username) {
+                                            document
+                                                .getElementById(`${type}-popover`)
+                                                .classList.remove('show')
+                                        }
+                                    }}
+                                >
+                                    {FORUM_PAGE_ITEMS[type].submitButtonText()}
+                                </button>
+                            </a>
+                            <span id={`${type}-popover`} className="hidden-popover">
+                                You need to be logged in
+                            </span>
+                        </span>
                         <br />
                         {getThreadHeaders(
                             data.filter(singleItem => singleItem.status === 'OPEN').slice(0, 10),
