@@ -39,7 +39,7 @@ public class AccountComponent {
         final OrderComponentDTO existingOrder = this.getOrCreateOrder(username);
         ProductComponentDTO product;
         OrderItemComponentDTO orderItem;
-        final Integer productId = input.getProductId();
+        final Long productId = input.getProductId();
         final ProductComponentDTO productFilter = ProductComponentDTO.builder().productId(productId).build();
         switch(input.getAction()) {
             case "add":

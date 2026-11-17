@@ -10,7 +10,7 @@ import com.gamerparadise.activity.dto.OrderItemActivityDTO;
 @Builder
 @Data
 public class OrderActivityDTO {
-    private long orderId;
+    private Long orderId;
     private String username;
     private String orderStatus;
     private Integer totalPurchasePrice;

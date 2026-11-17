@@ -12,11 +12,11 @@ import java.sql.Timestamp;
 @Builder
 @Data
 public class ProductActivityDTO {
-    private Integer productId;
+    private Long productId;
     private String productName;
-    private Integer parentProductId;
+    private Long parentProductId;
     private String productType;
-    private Integer franchiseId;
+    private Long franchiseId;
     private String franchiseName;
     private String description;
     private String thumbnail;

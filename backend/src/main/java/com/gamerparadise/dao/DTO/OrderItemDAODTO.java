@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class OrderItemDAODTO {
     private Long orderItemId;
     private Long orderId;
-    private Integer productId;
+    private Long productId;
     private String productName;
     private String franchiseName;
     private Integer purchasePrice;

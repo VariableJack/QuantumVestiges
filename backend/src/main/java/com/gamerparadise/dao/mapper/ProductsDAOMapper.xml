@@ -20,11 +20,42 @@
     </resultMap>
 
     <select id="getProducts" parameterType="ProductDAODTO" resultMap="ProductResultMap">
-        SELECT * FROM products WHERE franchise_id = #{franchiseId};
+        SELECT
+            products.product_id,
+            products.product_name,
+            products.parent_product_id,
+            products.product_type,
+            products.franchise_id,
+            products.franchise_name,
+            products.description,
+            products.thumbnail,
+            products.assets,
+            products.release_date,
+            users.username as owner,
+            products.release_state,
+            products.price
+        FROM products
+        JOIN users ON users.user_id = products.owner
+        WHERE franchise_id = #{franchiseId};
     </select>
 
     <select id="getProductByFilters" parameterType="ProductDAODTO" resultMap="ProductResultMap">
-        SELECT * FROM products
+        SELECT
+            products.product_id,
+            products.product_name,
+            products.parent_product_id,
+            products.product_type,
+            products.franchise_id,
+            products.franchise_name,
+            products.description,
+            products.thumbnail,
+            products.assets,
+            products.release_date,
+            users.username as owner,
+            products.release_state,
+            products.price
+        FROM products
+        JOIN users ON users.user_id = products.owner
         <where>
         <if test="product.productId != null">
             AND product_id = #{product.productId}
@@ -48,14 +79,13 @@
             thumbnail,
             assets,
             <if test="product.releaseDate != null">
-                #{product.releaseDate},
+                releaseDate,
             </if>
             release_state,
             owner,
             price
         )
-        VALUES(
-            #{product.productName},
+        SELECT #{product.productName},
             #{product.parentProductId},
             #{product.productType},
             #{product.franchiseId},
@@ -67,9 +97,9 @@
                 #{product.releaseDate},
             </if>
             #{product.releaseState},
-            #{owner},
+            user_id,
             #{product.price}
-        );
+         FROM users WHERE username = #{product.owner};
     </insert>
 
     <insert id="setReleaseSchedule" parameterType="ProductDAODTO"
@@ -85,7 +115,23 @@
     </insert>
 
     <select id="getProductsByOwner" parameterType="String" resultMap="ProductResultMap">
-        SELECT * FROM products WHERE owner = #{username};
+        SELECT
+            products.product_id,
+            products.product_name,
+            products.parent_product_id,
+            products.product_type,
+            products.franchise_id,
+            products.franchise_name,
+            products.description,
+            products.thumbnail,
+            products.assets,
+            products.release_date,
+            users.username as owner,
+            products.release_state,
+            products.price
+        FROM products
+        JOIN users ON users.user_id = products.owner
+        WHERE username = #{username};
     </select>
 
     <update id="releaseProduct" parameterType="ProductDAODTO">

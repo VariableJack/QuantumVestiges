@@ -44,7 +44,7 @@ public class ProductsActivity {
 
     @PublicEndpoint
     @GetMapping(name="GetProducts",path="/products")
-    public List<ProductActivityDTO> getProducts(@RequestParam(name="franchiseId",required=true) Integer franchiseId) {
+    public List<ProductActivityDTO> getProducts(@RequestParam(name="franchiseId",required=true) Long franchiseId) {
         logger.info("Beginning to process getProducts for franchise ID {}", franchiseId.toString());
         final List<ProductComponentDTO> getProductsComponentOutput = productsComponent.getProducts(franchiseId);
         final List<ProductActivityDTO> convertedOutput = getProductsComponentOutput
@@ -57,7 +57,7 @@ public class ProductsActivity {
 
     @PublicEndpoint
     @GetMapping(name="GetProductById",path="/product")
-    public ProductActivityDTO getProductById(@RequestParam(name="productId",required=true) Integer productId) {
+    public ProductActivityDTO getProductById(@RequestParam(name="productId",required=true) Long productId) {
         logger.info("Beginning to process getProductById for product ID {}", productId.toString());
         final ProductComponentDTO output = productsComponent.getProductById(productId);
         final ProductActivityDTO convertedOutput = productsActivityConverter.convertProductComponentDTOToActivityDTO(output);
@@ -75,15 +75,14 @@ public class ProductsActivity {
         }
         if (StringUtils.isAllBlank(input.getProductName())
             || StringUtils.isAllBlank(input.getProductType())
-            || StringUtils.isAllBlank(input.getFranchiseName())
             || StringUtils.isAllBlank(input.getDescription())
             || StringUtils.isAllBlank(input.getThumbnail())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "One or more required inputs is/are empty: product name, product type, franchise name, description, thumbnail URI");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "One or more required inputs is/are empty: product name, product type, description, thumbnail URI");
         }
         if (StringUtils.isAllBlank(input.getAssets())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Asset list must contain at least one asset");
         }
-        logger.info("Beginning to process uploadProduct with input {} for user {} under group", input, username, group);
+        logger.info("Beginning to process uploadProduct with input {} for user {} under group {}", input, username, group);
         final ProductComponentDTO convertedInput = productsActivityConverter.convertProductActivityDTOToComponentDTO(input);
         convertedInput.setOwner(username);
         final boolean shouldSetReleaseDate = convertedInput.getReleaseDate().getTime() == 0 && convertedInput.getReleaseState().equals(Constants.DEVELOPMENT);
@@ -96,7 +95,7 @@ public class ProductsActivity {
 
     @PublicEndpoint
     @GetMapping(name="GetFileNamesForProduct",path="/products/files")
-    public GetFileNamesForGameOutputActivityDTO getFileNamesForProduct(@RequestParam(name="productId",required=true) Integer productId) {
+    public GetFileNamesForGameOutputActivityDTO getFileNamesForProduct(@RequestParam(name="productId",required=true) Long productId) {
         logger.info("Beginning to process getFileNamesForProduct for productId {}", productId);
         final GetFileNamesForGameOutputComponentDTO output = productsComponent.getFileNamesForProduct(productId);
         final GetFileNamesForGameOutputActivityDTO convertedOutput = productsActivityConverter.convertGetFileNamesForGameOutputActivityDTOToComponentDTO(output);

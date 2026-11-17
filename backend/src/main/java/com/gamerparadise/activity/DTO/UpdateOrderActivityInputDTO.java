@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class UpdateOrderActivityInputDTO {
-    private Integer orderId;
-    private Integer productId;
+    private Long orderId;
+    private Long productId;
     private String action;
     private Integer quantity;
 }

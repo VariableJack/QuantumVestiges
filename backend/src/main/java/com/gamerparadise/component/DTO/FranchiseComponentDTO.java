@@ -6,6 +6,6 @@ import lombok.Data;
 @Builder
 @Data
 public class FranchiseComponentDTO {
-    private Integer franchiseId;
+    private Long franchiseId;
     private String franchiseName;
 }

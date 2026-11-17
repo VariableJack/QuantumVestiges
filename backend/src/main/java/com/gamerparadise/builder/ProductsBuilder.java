@@ -29,7 +29,7 @@ public class ProductsBuilder {
     @Value("${s3.bucket.name.games}")
     private String gameS3BucketName;
 
-    public List<ProductComponentDTO> getProducts(@NonNull Integer franchiseId) {
+    public List<ProductComponentDTO> getProducts(@NonNull Long franchiseId) {
         return productsDAO.getProducts(franchiseId)
             .stream()
             .map((product) -> productsBuilderConverter.convertProductDAODTOToComponentDTO(product))
@@ -48,7 +48,7 @@ public class ProductsBuilder {
     public ProductComponentDTO insertProduct(@NonNull ProductComponentDTO input, @NonNull String franchiseName) {
         final ProductDAODTO daoInput = productsBuilderConverter.convertProductComponentDTOToDAODTO(input, franchiseName);
         final ProductDAODTO daoOutput = productsDAO.insertProduct(daoInput);
-        if (Objects.nonNull(daoOutput.getReleaseDate().getTime())) {
+        if (Objects.nonNull(daoOutput.getReleaseDate())) {
             productsDAO.setReleaseSchedule(daoOutput);
         }
         final ProductComponentDTO output = productsBuilderConverter.convertProductDAODTOToComponentDTO(daoOutput);

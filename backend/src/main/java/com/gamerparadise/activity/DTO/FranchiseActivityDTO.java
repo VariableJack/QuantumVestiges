@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class FranchiseActivityDTO {
-    private Integer franchiseId;
+    private Long franchiseId;
     private String franchiseName;
 }

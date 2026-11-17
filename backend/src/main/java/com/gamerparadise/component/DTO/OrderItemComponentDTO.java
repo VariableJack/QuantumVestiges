@@ -9,7 +9,7 @@ import lombok.Data;
 public class OrderItemComponentDTO {
     private Long orderItemId;
     private Long orderId;
-    private Integer productId;
+    private Long productId;
     private String productName;
     private String franchiseName;
     private Integer purchasePrice;

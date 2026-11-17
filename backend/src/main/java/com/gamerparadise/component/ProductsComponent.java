@@ -37,7 +37,7 @@ public class ProductsComponent {
     private String gameS3BucketName;
     private static final Logger logger = LogManager.getLogger(ProductsComponent.class);
 
-    public List<ProductComponentDTO> getProducts(@NonNull Integer franchiseId) {
+    public List<ProductComponentDTO> getProducts(@NonNull Long franchiseId) {
         final List<ProductComponentDTO> products = productsBuilder.getProducts(franchiseId);
         final List<String> fileNames = new ArrayList<>();
         products.stream().forEach((product) -> {
@@ -56,7 +56,7 @@ public class ProductsComponent {
         return products;
     }
 
-    public ProductComponentDTO getProductById(@NonNull Integer productId) {
+    public ProductComponentDTO getProductById(@NonNull Long productId) {
         final ProductComponentDTO output = productsBuilder.getProductByFilters(ProductComponentDTO.builder().productId(productId).build());
         if (Objects.isNull(output)) {
             logger.warn("Game {} does not exist", productId);
@@ -81,12 +81,12 @@ public class ProductsComponent {
 
     public ProductComponentDTO uploadProduct(@NonNull ProductComponentDTO input) {
         final ProductComponentDTO product = productsBuilder.getProductByFilters(input);
-        final String productName = product.getProductName();
         if (Objects.nonNull(product)) {
+            final String productName = product.getProductName();
             logger.warn("Product {} already exists", productName);
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Product with name %s already exists", productName));
         }
-        final Integer franchiseId = input.getFranchiseId();
+        final Long franchiseId = input.getFranchiseId();
         final FranchiseComponentDTO franchise = franchisesBuilder.getFranchiseByFilters(FranchiseComponentDTO.builder().franchiseId(franchiseId).build());
         if (Objects.isNull(franchise)) {
             logger.warn("Franchise {} does not exist", franchiseId);
@@ -95,7 +95,7 @@ public class ProductsComponent {
         return productsBuilder.insertProduct(input, franchise.getFranchiseName());
     }
 
-    public GetFileNamesForGameOutputComponentDTO getFileNamesForProduct(@NonNull Integer productId) {
+    public GetFileNamesForGameOutputComponentDTO getFileNamesForProduct(@NonNull Long productId) {
         final ProductComponentDTO filter = ProductComponentDTO
             .builder()
             .productId(productId)

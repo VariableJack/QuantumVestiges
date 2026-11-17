@@ -3,7 +3,15 @@
 CREATE TABLE IF NOT EXISTS users (
   user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(64) NOT NULL UNIQUE,
-  stripe_customer_id VARCHAR(255) UNIQUE
+  stripe_customer_id VARCHAR(255) UNIQUE,
+  account_status ENUM('ACTIVE', 'SUSPENDED', 'BANNED') DEFAULT 'ACTIVE'
+);
+CREATE TABLE IF NOT EXISTS account_action_time (
+  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE CASCADE,
+  account_action ENUM('SUSPEND', 'BAN') NOT NULL,
+  reason VARCHAR(256) NOT NULL DEFAULT 'No reason provided',
+  start_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  end_time TIMESTAMP NOT NULL
 );
 CREATE TABLE IF NOT EXISTS notification_types (
   notification_type_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -37,12 +45,12 @@ CREATE TABLE IF NOT EXISTS products (
   product_name VARCHAR(64) NOT NULL unique,
   parent_product_id BIGINT UNSIGNED DEFAULT NULL REFERENCES product_id ON DELETE RESTRICT,
   product_type VARCHAR(16) NOT NULL,
-  franchise_id INT NOT NULL REFERENCES franchises.franchise_id ON DELETE RESTRICT,
+  franchise_id BIGINT NOT NULL REFERENCES franchises.franchise_id ON DELETE RESTRICT,
   franchise_name VARCHAR(32) NOT NULL REFERENCES franchises.franchise_name ON DELETE RESTRICT,
   description VARCHAR(4096) NOT NULL DEFAULT '',
   thumbnail VARCHAR(64) NOT NULL DEFAULT '',
   assets VARCHAR(1024) NOT NULL DEFAULT '',
-  price INT NOT NULL check (price > 0),
+  price INT NOT NULL check (price >= 0),
   release_date TIMESTAMP DEFAULT NULL,
   owner BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE CASCADE,
   release_state ENUM('DEVELOPMENT', 'RELEASE') DEFAULT 'DEVELOPMENT',

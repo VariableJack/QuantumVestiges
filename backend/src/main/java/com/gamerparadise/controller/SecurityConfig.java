@@ -20,7 +20,10 @@ public class SecurityConfig {
             .securityMatcher(publicEndpoints)
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+            .authorizeHttpRequests(auth ->
+                auth
+                    .requestMatchers("/error").permitAll()
+                    .anyRequest().permitAll());
         return http.build();
     }
 

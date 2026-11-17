@@ -51,7 +51,7 @@ public class FranchisesActivity {
 
     @PublicEndpoint
     @GetMapping(name="GetFranchiseById",path="/franchise")
-    public FranchiseActivityDTO getFranchiseById(@RequestParam(name="franchiseId",required=true) Integer franchiseId) {
+    public FranchiseActivityDTO getFranchiseById(@RequestParam(name="franchiseId",required=true) Long franchiseId) {
         logger.info("Beginning to process getFranchiseById for franchise ID" + franchiseId.toString());
         final FranchiseComponentDTO getFranchisesComponentOutput = franchisesComponent.getFranchiseById(franchiseId);
         final FranchiseActivityDTO convertedOutput = franchisesActivityConverter.convertFranchiseComponentDTOToActivityDTO(getFranchisesComponentOutput);

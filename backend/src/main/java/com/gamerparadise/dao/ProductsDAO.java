@@ -21,7 +21,7 @@ public class ProductsDAO {
     private ProductsDAOMapper mapper;
     private static final Logger logger = LogManager.getLogger(ProductsDAO.class);
 
-    public List<ProductDAODTO> getProducts(@NonNull Integer franchiseId) {
+    public List<ProductDAODTO> getProducts(@NonNull Long franchiseId) {
         final Date startDate = new Date();
         logger.info("Fetching products by franchiseId {}", franchiseId);
         try {

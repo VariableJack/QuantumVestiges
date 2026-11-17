@@ -24,7 +24,7 @@ public class FranchisesComponent {
         return franchisesBuilder.getFranchises();
     }
 
-    public FranchiseComponentDTO getFranchiseById(@NonNull Integer franchiseId) {
+    public FranchiseComponentDTO getFranchiseById(@NonNull Long franchiseId) {
         final FranchiseComponentDTO output = franchisesBuilder.getFranchiseByFilters(FranchiseComponentDTO.builder().franchiseId(franchiseId).build());
         if (Objects.isNull(output)) {
             logger.warn("Franchise {} does not exist", franchiseId);
