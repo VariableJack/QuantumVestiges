@@ -13,6 +13,7 @@ import {
     FORUM_PAGE_ITEMS,
     FORUM_MESSAGE_TYPES,
     FORUM_MESSAGE_PREFIXES,
+    LOGIN_POPOVER_MESSAGE,
 } from '../../../shared/constants'
 import { createFlashbarMessages } from '../../../shared/utils'
 import { ThreadHeader } from '../../../shared/components'
@@ -172,7 +173,7 @@ const ForumPage = () => {
                                 </button>
                             </a>
                             <span id={`${type}-popover`} className="hidden-popover">
-                                You need to be logged in
+                                {LOGIN_POPOVER_MESSAGE}
                             </span>
                         </span>
                         <br />

@@ -91,14 +91,28 @@ export const mediaEndpoints = gamerParadiseApiSlice.injectEndpoints({
             }),
         }),
         createGame: builder.mutation({
-            query: ({ productName, franchiseId, price }) => ({
+            query: ({
+                assets,
+                description,
+                franchiseId,
+                price,
+                productName,
+                releaseState,
+                releaseDate,
+                thumbnail,
+            }) => ({
                 url: '/product/create',
                 method: 'POST',
                 body: {
-                    productName,
-                    productType: 'GAME',
+                    assets,
+                    description,
                     franchiseId,
                     price,
+                    productName,
+                    releaseState,
+                    releaseDate,
+                    thumbnail,
+                    productType: 'GAME',
                 },
             }),
             invalidateTags: ['products'],

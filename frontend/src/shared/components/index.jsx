@@ -1,5 +1,6 @@
 import Dropdown from './Dropdown'
 import Flashbar from './Flashbar'
+import Marquee from './Marquee'
 import Menubar from './Menubar'
 import Modal from './Modal'
 import RadioGroup from './RadioGroup'
@@ -13,6 +14,7 @@ import Wizard from './Wizard'
 export {
     Dropdown,
     Flashbar,
+    Marquee,
     Menubar,
     Modal,
     RadioGroup,

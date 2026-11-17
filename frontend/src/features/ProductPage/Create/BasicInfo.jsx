@@ -88,7 +88,6 @@ const BasicInfo = props => {
         getDateStringWithOffset(payload.releaseDate, 1, OFFSET_DURATIONS.WEEK),
     )
     useEffect(() => {
-        console.debug(tempDate)
         if (shouldScheduleRelease.label === 'Yes') {
             setPayload({
                 ...payload,
@@ -186,7 +185,7 @@ const BasicInfo = props => {
                                 ...errors,
                                 pageOne: {
                                     ...errors.pageOne,
-                                    price: newPrice <= 0,
+                                    price: newPrice < 0,
                                 },
                             })
                             setPayload({
@@ -214,7 +213,7 @@ const BasicInfo = props => {
                     />
                 </>
             }
-            {(payload.releaseState === RELEASE && (
+            {(payload.releaseState === DEVELOPMENT && (
                 <>
                     <h2>Automatically schedule the release of this product?</h2>
                     <Select

@@ -61,20 +61,25 @@ const Franchise = () => {
 
     return (
         <div>
-            {franchise.franchiseName}
-            <br />
+            <h1>{franchise.franchiseName}</h1>
             {(isLoading && <h2>Loading...</h2>) || <></>}
             {(products && (
                 <div>
-                    <b>Products:</b>
-                    {products.map(product => (
-                        <div>
-                            Product {product.productId}&nbsp;
-                            <a href={`/product?&productId=${product.productId}`}>
-                                {product.productName}
-                            </a>
-                        </div>
-                    ))}
+                    <h2>Products:</h2>
+                    {(products.length &&
+                        products.map(product => (
+                            <>
+                                <div>
+                                    <h3>Product <a href={`/product?&productId=${product.productId}`}>{product.productName}</a></h3>
+                                    <a href={`/product?&productId=${product.productId}`}>
+                                        <img src={product.thumbnail} />
+                                        <br />
+                                    </a>
+                                </div>
+                                <br />
+                                <div>{product.description}</div>
+                            </>
+                        ))) || <h2>No products</h2>}
                 </div>
             )) || <></>}
         </div>

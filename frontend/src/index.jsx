@@ -55,6 +55,7 @@ import DownloadInstaller from './features/DownloadInstaller'
 
 // Auth
 import { AuthProvider } from 'react-oidc-context'
+import { WebStorageStateStore } from 'oidc-client-ts'
 
 const cognitoAuthConfig = {
     authority: `https://cognito-idp.${getConfig('region')}.amazonaws.com/${getConfig('userPoolId')}`,
@@ -62,6 +63,10 @@ const cognitoAuthConfig = {
     response_type: 'code',
     redirect_uri: `${getConfig('hostname')}/account`,
     scope: 'aws.cognito.signin.user.admin email openid profile',
+
+    userStore: new WebStorageStateStore({ store: window.localStorage }),
+    automaticSilentRenew: true,
+
     metadata: {
         issuer: `https://cognito-idp.${getConfig('region')}.amazonaws.com/${getConfig('userPoolId')}`,
         authorization_endpoint: `https://${getConfig('cognitoDomain')}/oauth2/authorize`,

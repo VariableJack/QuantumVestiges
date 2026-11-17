@@ -281,7 +281,7 @@ const Account = props => {
             getAccountDetails()
             getOrderHistory()
         }
-    }, [auth])
+    }, [auth, auth.user?.access_token])
 
     const isLoadingArray = [
         {

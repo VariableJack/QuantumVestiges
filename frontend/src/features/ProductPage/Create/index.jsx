@@ -22,14 +22,12 @@ import BasicInfo from './BasicInfo'
 import FileUpload from './FileUpload'
 import FinalizeAndSubmit from './FinalizeAndSubmit'
 
-const getFileNamesFromFiles = (franchiseName, productName, file) => {
-    return file.map(file => `${franchiseName}/${productName}/${file.name}`)
+const getFileNamesFromFiles = (franchiseName, productName, files) => {
+    return files.map(file => `${franchiseName}/${productName}/${file.name}`)
 }
-
 const validatePayload = payload => {
     return payload.thumbnail && payload.assets && payload.franchise
 }
-
 const ProductPageCreate = () => {
     const dispatch = useDispatch()
     const { username, group } = useSelector(state => state.userReducer)
@@ -60,7 +58,7 @@ const ProductPageCreate = () => {
         thumbnail: '',
         assets: '',
         releaseState: DEVELOPMENT,
-        releaseDate: -1,
+        releaseDate: 0,
     })
     const [thumbnailFile, setThumbnailFile] = useState(undefined)
     const [assetFiles, setAssetFiles] = useState(undefined)
@@ -142,11 +140,11 @@ const ProductPageCreate = () => {
         setIsUploadingFileSuccess(false)
         try {
             const { presignedUrls } = await triggerGetProductPresignedUrls({
-                fileNames: getFileNamesFromFiles(selectedFranchise.franchiseName, productName, [
-                    file,
-                    thumbnailFile,
-                    ...assetFiles,
-                ]),
+                fileNames: getFileNamesFromFiles(
+                    selectedFranchise.franchiseName,
+                    payload.productName,
+                    [file, thumbnailFile, ...assetFiles],
+                ),
                 method: 'PUT',
             }).unwrap()
             try {
@@ -157,9 +155,11 @@ const ProductPageCreate = () => {
                 })
                 await fetch(
                     presignedUrls[
-                        getFileNamesFromFiles(selectedFranchise.franchiseName, productName, [
-                            thumbnailFile,
-                        ])
+                        getFileNamesFromFiles(
+                            selectedFranchise.franchiseName,
+                            payload.productName,
+                            [thumbnailFile],
+                        )
                     ],
                     {
                         method: 'PUT',
@@ -170,9 +170,11 @@ const ProductPageCreate = () => {
                 assetFiles.forEach(async assetFile => {
                     await fetch(
                         presignedUrls[
-                            getFileNamesFromFiles(selectedFranchise.franchiseName, productName, [
-                                assetFile,
-                            ])
+                            getFileNamesFromFiles(
+                                selectedFranchise.franchiseName,
+                                payload.productName,
+                                [assetFile],
+                            )
                         ],
                         {
                             method: 'PUT',
@@ -180,17 +182,6 @@ const ProductPageCreate = () => {
                             body: assetFile,
                         },
                     )
-                })
-                setPayload({
-                    ...payload,
-                    thumbnail: getFileNamesFromFiles(selectedFranchise.franchiseName, productName, [
-                        thumbnailFile,
-                    ]),
-                    assets: getFileNamesFromFiles(
-                        selectedFranchise.franchiseName,
-                        productName,
-                        assetFiles,
-                    ).join(','),
                 })
                 setIsUploadingFileSuccess(true)
             } catch (e) {
@@ -206,16 +197,16 @@ const ProductPageCreate = () => {
         setIsUploadingFile(false)
     }
     const createProduct = async input => {
+        console.debug(input)
         try {
             const response = await triggerCreateProduct(input).unwrap()
-            window.location.href = `/product?productId=${response.productId}`
+            if (response) window.location.href = `/product?productId=${response.productId}`
         } catch (e) {}
     }
     useEffect(() => {
         if (isUploadingFileSuccess) {
             try {
                 createProduct({
-                    //productName,
                     franchiseId: selectedFranchise.franchiseId,
                     ...payload,
                 })
@@ -223,6 +214,41 @@ const ProductPageCreate = () => {
         }
     }, [isUploadingFileSuccess])
 
+    useEffect(() => {
+        if (!isUndefined(thumbnailFile)) {
+            setPayload({
+                ...payload,
+                thumbnail: getFileNamesFromFiles(
+                    selectedFranchise.franchiseName,
+                    payload.productName,
+                    [thumbnailFile],
+                )[0],
+            })
+        } else {
+            setPayload({
+                ...payload,
+                thumbnail: '',
+            })
+        }
+    }, [thumbnailFile])
+    useEffect(() => {
+        if (!isUndefined(assetFiles)) {
+            const assets = getFileNamesFromFiles(
+                selectedFranchise.franchiseName,
+                payload.productName,
+                assetFiles,
+            ).join(',')
+            setPayload({
+                ...payload,
+                assets,
+            })
+        } else {
+            setPayload({
+                ...payload,
+                assets: [],
+            })
+        }
+    }, [assetFiles])
     return (
         (group !== 'admin' && (
             <div>
@@ -252,15 +278,22 @@ const ProductPageCreate = () => {
                         assetFiles={assetFiles}
                         setAssetFiles={setAssetFiles}
                     />,
-                    <FinalizeAndSubmit errors={errors} setErrors={setErrors} />,
+                    <FinalizeAndSubmit
+                        payload={payload}
+                        franchise={selectedFranchise.franchiseName}
+                    />,
                 ]}
                 shouldAllowPrimaryButtons={[
-                    payload.productName && payload.description && selectedFranchise.franchiseName,
+                    payload.productName &&
+                        payload.description &&
+                        selectedFranchise.franchiseName &&
+                        payload.price >= 0,
                     file && payload.thumbnail && payload.assets,
 
                     payload.productName &&
                         payload.description &&
                         selectedFranchise.franchiseName &&
+                        payload.price >= 0 &&
                         file &&
                         payload.thumbnail &&
                         payload.assets,

@@ -117,4 +117,59 @@ const createFlashbarMessages = props => {
     })
 }
 
-export { getConfig, getUrl, formatTimestamp, createFlashbarMessages }
+const imageCheck = item => {
+    const imageSuffixes = [
+        'apng',
+        'png',
+        'avif',
+        'gif',
+        'jpg',
+        'jpeg',
+        'jfif',
+        'pjpeg',
+        'pjp',
+        'jxl',
+        'svg',
+        'webp',
+    ]
+    return imageSuffixes.some(suffix => item.indexOf(suffix) >= 0)
+}
+const videoCheck = item => {
+    const videoSuffixes = ['mp4', 'webm']
+    let returnValue = {
+        isVideo: false,
+        format: '',
+    }
+    videoSuffixes.some(suffix => {
+        if (item.indexOf(suffix) >= 0) {
+            returnValue = {
+                isVideo: true,
+                format: suffix,
+            }
+        }
+    })
+    return returnValue
+}
+
+const splitMediaFiles = files => {
+    const videoFiles = []
+    const imageFiles = []
+    files.forEach(file => {
+        if (videoCheck(file.name).isVideo) videoFiles.push(file)
+        if (imageCheck(file.name)) imageFiles.push(file)
+    })
+    return {
+        videoFiles,
+        imageFiles,
+    }
+}
+
+export {
+    getConfig,
+    getUrl,
+    formatTimestamp,
+    createFlashbarMessages,
+    imageCheck,
+    videoCheck,
+    splitMediaFiles,
+}

@@ -1,6 +1,8 @@
 import React from 'react'
 import { isUndefined } from 'lodash'
 
+import { imageCheck, videoCheck, splitMediaFiles } from '../../../shared/utils'
+
 const FileUpload = props => {
     const {
         payload,
@@ -54,14 +56,24 @@ const FileUpload = props => {
                 type="file"
                 className={`${errors.pageTwo.assetFiles && 'error-text'}`}
                 onChange={event => {
-                    const assetFiles = event.target.files
+                    let assetFiles = Array.from(event.target.files)
+                    const fileCheckResults =
+                        isUndefined(assetFiles) ||
+                        assetFiles.length === 0 ||
+                        assetFiles.some(
+                            file => !imageCheck(file.name) && !videoCheck(file.name).isVideo,
+                        )
                     setErrors({
                         ...errors,
                         pageTwo: {
                             ...errors.pageTwo,
-                            assetFiles: isUndefined(assetFiles) || assetFiles.length === 0,
+                            assetFiles: fileCheckResults,
                         },
                     })
+                    if (!fileCheckResults) {
+                        const { videoFiles, imageFiles } = splitMediaFiles(assetFiles)
+                        assetFiles = [...videoFiles, ...imageFiles]
+                    }
                     setAssetFiles(assetFiles)
                 }}
                 multiple

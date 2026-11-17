@@ -12,14 +12,15 @@ import {
     addErrorMessage,
 } from '../../redux/api/globalSlice'
 import { setOrder } from '../../redux/api/userSlice'
-import { CONNECTION_ERROR_MESSAGE } from '../../shared/constants'
+import { CONNECTION_ERROR_MESSAGE, LOGIN_POPOVER_MESSAGE } from '../../shared/constants'
+import { Marquee } from '../../shared/components'
 import { createFlashbarMessages } from '../../shared/utils'
 
 import '../../styles/App.css'
 
-const Game = () => {
+const Product = () => {
     const dispatch = useDispatch()
-    const { order, purchasedItems } = useSelector(state => state.userReducer)
+    const { username, order, purchasedItems } = useSelector(state => state.userReducer)
     const { search } = useLocation()
     const params = new URLSearchParams(search)
     const productId = params.get('productId')
@@ -135,8 +136,17 @@ const Game = () => {
     }
 
     return (
+    (getProductIsLoading || product.productId === -1) && (<h1>Loading...</h1>) || (
         <div>
-            {product.franchiseName} - {product.productName}
+            <h1>Franchise {product.franchiseName}</h1>
+            <h2>Product: {product.productName}</h2>
+            <br />
+            <img src={product.thumbnail} />
+            <Marquee
+            items={product.assets.split(',')}
+            type={'media'}
+            scrollDirection={'horizontal'}
+            />
             {(isPresentInOrder && (
                 <div>
                     <br />
@@ -157,17 +167,37 @@ const Game = () => {
                     <div>
                         <br />
                         {(!isUpdating && (
-                            <button
-                                onClick={() => {
-                                    updateOrder({
-                                        action: 'add',
-                                        productId: product.productId,
-                                        quantity: 1,
-                                    })
-                                }}
-                            >
-                                Add to Order
-                            </button>
+                            <span style={{ position: 'relative' }}>
+                                <button
+                                    onClick={() => {
+                                        updateOrder({
+                                            action: 'add',
+                                            productId: product.productId,
+                                            quantity: 1,
+                                        })
+                                    }}
+                                    disabled={!username}
+                                    onMouseOver={() => {
+                                        if (!username) {
+                                            document
+                                                .getElementById('product-add-to-cart-popover')
+                                                .classList.add('show')
+                                        }
+                                    }}
+                                    onMouseLeave={() => {
+                                        if (!username) {
+                                            document
+                                                .getElementById('product-add-to-cart-popover')
+                                                .classList.remove('show')
+                                        }
+                                    }}
+                                >
+                                    Add to Order
+                                </button>
+                                <span id="product-add-to-cart-popover" className="hidden-popover">
+                                    {LOGIN_POPOVER_MESSAGE}
+                                </span>
+                            </span>
                         )) || <b>Adding to order...</b>}
                     </div>
                 )) || (
@@ -177,6 +207,6 @@ const Game = () => {
                     </div>
                 )}
         </div>
-    )
+    ))
 }
-export default Game
+export default Product

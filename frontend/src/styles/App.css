@@ -12,6 +12,9 @@ body {
   background-attachment: fixed;
   background-color: #000000;
 }
+img {
+  max-width: 600px;
+}
 .content-container {
   background-color: #d0d0d0;
   height: 90vh;
@@ -117,7 +120,7 @@ button.forum-button {
   position: absolute;
   background-color: #ffffff;
   width: 170px;
-  height: 20px;
+  height: 40px;
   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.3);
   z-index: 5;
   justify-content: center;

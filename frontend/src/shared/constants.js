@@ -251,6 +251,8 @@ const ACCOUNT_MESSAGES = {
     },
 }
 
+const LOGIN_POPOVER_MESSAGE = 'You need to be logged in to perform this action'
+
 const DEVELOPMENT = 'DEVELOPMENT'
 const RELEASE = 'RELEASE'
 const OFFSET_DURATIONS = {
@@ -302,6 +304,7 @@ export {
     FORUM_MESSAGE_PREFIXES,
     ACCOUNT_MESSAGE_TYPES,
     ACCOUNT_MESSAGES,
+    LOGIN_POPOVER_MESSAGE,
     DEVELOPMENT,
     RELEASE,
     OFFSET_DURATIONS,
