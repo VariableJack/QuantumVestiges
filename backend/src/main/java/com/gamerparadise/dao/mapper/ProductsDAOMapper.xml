@@ -102,7 +102,7 @@
          FROM users WHERE username = #{product.owner};
     </insert>
 
-    <insert id="setReleaseSchedule" parameterType="ProductDAODTO"
+    <insert id="setOrUpdateReleaseSchedule" parameterType="ProductDAODTO"
         useGeneratedKeys="true" keyColumn="product_id" keyProperty="productId">
         INSERT INTO release_schedule(
             product_id,
@@ -111,7 +111,7 @@
         VALUES(
             #{product.productId},
             #{product.releaseDate}
-        );
+        ) ON DUPLICATE ;
     </insert>
 
     <select id="getProductsByOwner" parameterType="String" resultMap="ProductResultMap">
@@ -134,7 +134,10 @@
         WHERE username = #{username};
     </select>
 
-    <update id="releaseProduct" parameterType="ProductDAODTO">
-        UPDATE products SET release_date = CURRENT_DATE(), release_state = 'RELEASE' WHERE product_id = #{product.productId};
+    <update id="updateProduct" parameterType="ProductDAODTO">
+        UPDATE products SET
+            release_date = CURRENT_DATE(),
+            release_state = 'RELEASE'
+        WHERE product_id = #{product.productId};
     </update>
 </mapper>

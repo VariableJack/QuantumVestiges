@@ -126,22 +126,17 @@ public class ProductsActivity {
         return convertedOutput;
     }
 
-    @PostMapping(name="ReleaseProduct",path="/product/release")
-    public void releaseProduct (@AuthenticationPrincipal Jwt jwt, @NonNull @RequestBody ProductActivityDTO input) {
+    @PostMapping(name="UpdateProduct",path="/product/update")
+    public void updateProduct(@AuthenticationPrincipal Jwt jwt, @NonNull @RequestBody ProductActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
         final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
         if (!group.equals("admin")) {
-            logger.warn("User {} cannot release a product", username);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to release a product");
+            logger.warn("User {} cannot update this product", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to update this product");
         }
-        if (!input.getOwner().equals(username)) {
-            logger.warn("User {} cannot release a product not associated with them", username);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to release a product not your own");
-        }
-        logger.info("Beginning to process releaseProduct with input {} for user {} under group", input, username, group);
         final ProductComponentDTO convertedInput = productsActivityConverter.convertProductActivityDTOToComponentDTO(input);
-        convertedInput.setOwner(username);
-        productsComponent.releaseProduct(convertedInput);
-        logger.info("Finished releasing products");
+        logger.info("Beginning to process updateProduct with input {} for user {} under group", input, username, group);
+        productsComponent.updateProduct(convertedInput, username);
+        logger.info("Finished updating product");
     }
 }

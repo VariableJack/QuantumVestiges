@@ -74,11 +74,11 @@ public class ProductsDAO {
         }
     }
 
-    public void releaseProduct(@NonNull ProductDAODTO input) {
+    public void updateProduct(@NonNull ProductDAODTO input) {
         final Date startDate = new Date();
         logger.info("Releasing product {}", input);
         try {
-            mapper.releaseProduct(input);
+            mapper.updateProduct(input);
         } catch (Exception e) {
             logger.error("releaseProduct failed due to ", e);
             throw e;
@@ -87,11 +87,11 @@ public class ProductsDAO {
         }
     }
 
-    public void setReleaseSchedule(@NonNull ProductDAODTO input) {
+    public void setOrUpdateReleaseSchedule(@NonNull ProductDAODTO input) {
         final Date startDate = new Date();
         logger.info("Setting release schedule {}", input);
         try {
-            mapper.setReleaseSchedule(input);
+            mapper.setOrUpdateReleaseSchedule(input);
         } catch (Exception e) {
             logger.error("setReleaseSchedule failed due to ", e);
             throw e;

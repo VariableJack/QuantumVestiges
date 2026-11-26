@@ -7,11 +7,13 @@ CREATE TABLE IF NOT EXISTS users (
   account_status ENUM('ACTIVE', 'SUSPENDED', 'BANNED') DEFAULT 'ACTIVE'
 );
 CREATE TABLE IF NOT EXISTS account_action_time (
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE CASCADE,
+  user_id BIGINT UNSIGNED NOT NULL,
   account_action ENUM('SUSPEND', 'BAN') NOT NULL,
   reason VARCHAR(256) NOT NULL DEFAULT 'No reason provided',
   start_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  end_time TIMESTAMP NOT NULL
+  end_time TIMESTAMP NOT NULL,
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS notification_types (
   notification_type_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -20,10 +22,14 @@ CREATE TABLE IF NOT EXISTS notification_types (
   email_template VARCHAR(64) NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS user_notification_preferences (
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE CASCADE,
-  notification_type_id INT NOT NULL REFERENCES notification_types.notification_type_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  notification_type_id INT NOT NULL ,
   is_enabled BOOLEAN NOT NULL DEFAULT false,
-  last_update_time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+  last_update_time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE CASCADE,
+  CONSTRAINT fk_notification_type_id FOREIGN KEY (notification_type_id)
+    REFERENCES notification_types(notification_type_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS user_notification_preferences_cl (
   change_log_id BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY,
@@ -34,7 +40,11 @@ CREATE TABLE IF NOT EXISTS user_notification_preferences_cl (
   change_action enum('INSERT', 'UPDATE', 'DELETE') NOT NULL,
   change_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX user_id_index (user_id),
-  INDEX notification_type_id_index (notification_type_id)
+  INDEX notification_type_id_index (notification_type_id),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE CASCADE,
+  CONSTRAINT fk_notification_type_id FOREIGN KEY (notification_type_id)
+    REFERENCES notification_types(notification_type_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS franchises (
   franchise_id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -43,33 +53,48 @@ CREATE TABLE IF NOT EXISTS franchises (
 CREATE TABLE IF NOT EXISTS products (
   product_id BIGINT AUTO_INCREMENT PRIMARY KEY,
   product_name VARCHAR(64) NOT NULL unique,
-  parent_product_id BIGINT UNSIGNED DEFAULT NULL REFERENCES product_id ON DELETE RESTRICT,
+  parent_product_id BIGINT DEFAULT NULL,
   product_type VARCHAR(16) NOT NULL,
-  franchise_id BIGINT NOT NULL REFERENCES franchises.franchise_id ON DELETE RESTRICT,
-  franchise_name VARCHAR(32) NOT NULL REFERENCES franchises.franchise_name ON DELETE RESTRICT,
+  franchise_id BIGINT NOT NULL,
+  franchise_name VARCHAR(32) NOT NULL,
   description VARCHAR(4096) NOT NULL DEFAULT '',
   thumbnail VARCHAR(64) NOT NULL DEFAULT '',
   assets VARCHAR(1024) NOT NULL DEFAULT '',
   price INT NOT NULL check (price >= 0),
   release_date TIMESTAMP DEFAULT NULL,
-  owner BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE CASCADE,
   release_state ENUM('DEVELOPMENT', 'RELEASE') DEFAULT 'DEVELOPMENT',
-  INDEX parent_product_id_index (parent_product_id)
+  owner BIGINT UNSIGNED NOT NULL,
+  last_update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX parent_product_id_index (parent_product_id),
+  CONSTRAINT fk_product_id FOREIGN KEY (product_id)
+    REFERENCES products(product_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_franchise_id FOREIGN KEY (franchise_id)
+    REFERENCES franchises(franchise_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_franchise_name FOREIGN KEY (franchise_name)
+    REFERENCES franchises(franchise_name) ON DELETE RESTRICT,
+  CONSTRAINT fk_owner FOREIGN KEY (owner)
+    REFERENCES users(user_id) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS release_schedule (
-  product_id BIGINT UNSIGNED NOT NULL REFERENCES products.product_id ON DELETE CASCADE,
+  product_id BIGINT UNSIGNED PRIMARY KEY,
   release_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  CONSTRAINT fk_product_id FOREIGN KEY (product_id)
+    REFERENCES products(product_id) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS user_subscriptions (
   user_subscription_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
-  product_id BIGINT UNSIGNED NOT NULL REFERENCES products.product_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  product_id BIGINT UNSIGNED NOT NULL,
   subscription_start_date TIMESTAMP NOT NULL,
   subscription_end_date TIMESTAMP NOT NULL,
   billing_period ENUM('1-MONTH', '3-MONTH', '6-MONTH', '12-MONTH') NOT NULL,
   auto_renewal BOOLEAN NOT NULL,
   INDEX user_id_index (user_id),
-  INDEX product_id_index (product_id)
+  INDEX product_id_index (product_id),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE CASCADE,
+  CONSTRAINT fk_product_id FOREIGN KEY (product_id)
+    REFERENCES products(product_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS user_subscriptions_cl (
   change_log_id BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY,
@@ -86,14 +111,16 @@ CREATE TABLE IF NOT EXISTS user_subscriptions_cl (
 );
 CREATE TABLE IF NOT EXISTS orders (
   order_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
   order_status ENUM('PENDING', 'COMPLETED', 'REFUNDED') NOT NULL DEFAULT 'PENDING',
   total_purchase_price INT,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   checkout_time TIMESTAMP,
   refund_time TIMESTAMP,
   INDEX user_id_index (user_id),
-  INDEX order_status_index (order_status)
+  INDEX order_status_index (order_status),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS orders_cl (
   change_log_id BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY,
@@ -110,89 +137,125 @@ CREATE TABLE IF NOT EXISTS orders_cl (
 );
 CREATE TABLE IF NOT EXISTS order_items (
   order_item_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  order_id INT NOT NULL REFERENCES orders.order_id ON DELETE CASCADE,
-  product_id INT NOT NULL REFERENCES products.product_id ON DELETE RESTRICT,
+  order_id INT NOT NULL,
+  product_id INT NOT NULL,
   purchase_price INT NOT NULL check (purchase_price > 0),
   quantity INT NOT NULL DEFAULT 1,
-  INDEX order_id_index (order_id)
+  INDEX order_id_index (order_id),
+  CONSTRAINT fk_order_id FOREIGN KEY (order_id)
+    REFERENCES orders(order_id) ON DELETE CASCADE,
+  CONSTRAINT fk_product_id FOREIGN KEY (product_id)
+    REFERENCES products(product_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS support_requests (
   thread_id BIGINT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(64) NOT NULL,
   description VARCHAR(1024) NOT NULL,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  last_update_time TIMESTAMP DEFAULT NULL,
-  last_update_by BIGINT UNSIGNED REFERENCES users.user_id ON DELETE RESTRICT,
+  last_update_time TIMESTAMP DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  last_update_by BIGINT UNSIGNED,
   status ENUM ('OPEN', 'CLOSED') DEFAULT 'OPEN',
   INDEX user_id_index (user_id),
-  INDEX last_update_by_index (last_update_by)
+  INDEX last_update_by_index (last_update_by),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE CASCADE,
+  CONSTRAINT fk_last_update_by FOREIGN KEY (last_update_by)
+    REFERENCES users(user_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS support_request_comments (
   comment_id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
-  thread_id BIGINT UNSIGNED NOT NULL REFERENCES support_requests.thread_id ON DELETE RESTRICT,
+  thread_id BIGINT UNSIGNED NOT NULL,
   comment VARCHAR(256) NOT NULL,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX user_id_index (user_id),
-  INDEX thread_id_index (thread_id)
+  INDEX thread_id_index (thread_id),
+  CONSTRAINT fk_thread_id FOREIGN KEY (thread_id)
+    REFERENCES support_requests(thread_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS bug_reports (
   thread_id BIGINT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(64) NOT NULL,
   description VARCHAR(1024) NOT NULL,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  last_update_time TIMESTAMP DEFAULT NULL,
-  last_update_by BIGINT UNSIGNED REFERENCES users.user_id ON DELETE RESTRICT,
+  last_update_time TIMESTAMP DEFAULT NULL, ON UPDATE CURRENT_TIMESTAMP
+  last_update_by BIGINT UNSIGNED,
   status ENUM ('OPEN', 'CLOSED') DEFAULT 'OPEN',
   INDEX user_id_index (user_id),
-  INDEX last_update_by_index (last_update_by)
+  INDEX last_update_by_index (last_update_by),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_last_update_by FOREIGN KEY (last_update_by)
+    REFERENCES users(user_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS bug_report_comments (
   comment_id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
-  thread_id BIGINT UNSIGNED NOT NULL REFERENCES bug_reports.thread_id ON DELETE RESTRICT,
+  thread_id BIGINT UNSIGNED NOT NULL,
   comment VARCHAR(256) NOT NULL,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX user_id_index (user_id),
-  INDEX thread_id_index (thread_id)
+  INDEX thread_id_index (thread_id),
+  CONSTRAINT fk_thread_id FOREIGN KEY (thread_id)
+    REFERENCES bug_reports(thread_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS discussions (
   thread_id BIGINT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(64) NOT NULL,
   description VARCHAR(1024) NOT NULL,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  last_update_time TIMESTAMP DEFAULT NULL,
-  last_update_by BIGINT UNSIGNED REFERENCES users.user_id ON DELETE RESTRICT,
+  last_update_time TIMESTAMP DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  last_update_by BIGINT UNSIGNED,
   status ENUM ('OPEN', 'CLOSED') DEFAULT 'OPEN',
   INDEX user_id_index (user_id),
-  INDEX last_update_by_index (last_update_by)
+  INDEX last_update_by_index (last_update_by),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_last_update_by FOREIGN KEY (last_update_by)
+    REFERENCES users(user_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS discussion_thread_comments (
   comment_id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
-  thread_id BIGINT UNSIGNED NOT NULL REFERENCES discussion_threads.thread_id ON DELETE RESTRICT, 
+  thread_id BIGINT UNSIGNED NOT NULL,
   comment VARCHAR(256) NOT NULL,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX user_id_index (user_id),
-  INDEX thread_id_index (thread_id)
+  INDEX thread_id_index (thread_id),
+  CONSTRAINT fk_thread_id FOREIGN KEY (thread_id)
+    REFERENCES discussions(thread_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS feedback (
-  feedback_id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
-  product_id INT NOT NULL REFERENCES products.product_id ON DELETE RESTRICT,
+  feedback_id BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY,
+  product_id BIGINT NOT NULL,
   title VARCHAR(64) NOT NULL,
   description VARCHAR(1024) NOT NULL,
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
   create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX user_id_index (user_id),
-  INDEX product_id_index (product_id)
+  INDEX product_id_index (product_id),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_product_id FOREIGN KEY (product_id)
+    REFERENCES products(product_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS purchased_items (
-  user_id BIGINT UNSIGNED NOT NULL REFERENCES users.user_id ON DELETE RESTRICT,
-  product_id BIGINT UNSIGNED NOT NULL REFERENCES product.product_id ON DELETE RESTRICT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  product_id BIGINT UNSIGNED NOT NULL,
   INDEX user_id_index (user_id),
-  INDEX product_id_index (product_id)
+  INDEX product_id_index (product_id),
+  CONSTRAINT fk_user_id FOREIGN KEY (user_id)
+    REFERENCES users(user_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_product_id FOREIGN KEY (product_id)
+    REFERENCES products(product_id) ON DELETE RESTRICT
 );
---rollback DROP TABLE users; DROP TABLE notification_types; DROP TABLE user_notification_preferences; DROP TABLE user_notification_preferences_cl; DROP TABLE franchises; DROP TABLE products; DROP TABLE user_subscriptions; DROP TABLE user_subscriptions_cl; DROP TABLE orders; DROP TABLE orders_cl; DROP TABLE order_items; DROP TABLE support_requests; DROP TABLE support_request_comments; DROP TABLE bug_reports; DROP TABLE bug_report_comments; DROP TABLE discussions; DROP TABLE discussion_thread_comments; DROP TABLE feedback; DROP TABLE purchased_items;
+--rollback DROP TABLE users; DROP TABLE account_action_time; DROP TABLE notification_types; DROP TABLE user_notification_preferences; DROP TABLE user_notification_preferences_cl; DROP TABLE franchises; DROP TABLE products; DROP TABLE user_subscriptions; DROP TABLE user_subscriptions_cl; DROP TABLE orders; DROP TABLE orders_cl; DROP TABLE order_items; DROP TABLE support_requests; DROP TABLE support_request_comments; DROP TABLE bug_reports; DROP TABLE bug_report_comments; DROP TABLE discussions; DROP TABLE discussion_thread_comments; DROP TABLE feedback; DROP TABLE purchased_items;

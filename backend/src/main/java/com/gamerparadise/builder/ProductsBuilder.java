@@ -49,7 +49,7 @@ public class ProductsBuilder {
         final ProductDAODTO daoInput = productsBuilderConverter.convertProductComponentDTOToDAODTO(input, franchiseName);
         final ProductDAODTO daoOutput = productsDAO.insertProduct(daoInput);
         if (Objects.nonNull(daoOutput.getReleaseDate())) {
-            productsDAO.setReleaseSchedule(daoOutput);
+            productsDAO.setOrUpdateReleaseSchedule(daoOutput);
         }
         final ProductComponentDTO output = productsBuilderConverter.convertProductDAODTOToComponentDTO(daoOutput);
         return output;
@@ -70,7 +70,11 @@ public class ProductsBuilder {
             .toList();
     }
 
-    public void releaseProduct(@NonNull ProductComponentDTO input) {
-        productsDAO.releaseProduct(productsBuilderConverter.convertProductComponentDTOToDAODTO(input, ""));
+    public void updateProduct(@NonNull ProductComponentDTO input) {
+        final ProductDAODTO daoInput = productsBuilderConverter.convertProductComponentDTOToDAODTO(input, "");
+        productsDAO.updateProduct(daoInput);
+        if (Objects.nonNull(daoInput.getReleaseDate())) {
+            productsDAO.setOrUpdateReleaseSchedule(daoInput);
+        }
     }
 }

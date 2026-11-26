@@ -127,17 +127,57 @@ public class ProductsComponent {
         return products;
     }
 
-    public void releaseProduct(@NonNull ProductComponentDTO input) {
+    public void updateProduct(@NonNull ProductComponentDTO input, @NonNull String username) {
+        // TODO - allow asset files to be added or removed, and the thumbnail file to be changed
         final ProductComponentDTO product = productsBuilder.getProductByFilters(input);
         final String productName = product.getProductName();
         if (Objects.isNull(product)) {
             logger.warn("Product {} does not exist", productName);
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Product with name %s does not exist", productName));
         }
-        if (product.getReleaseState().equals(Constants.RELEASE)) {
-            logger.warn("Product {} has already been released", productName);
-            throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Product with name %s has already been released", productName));
+        if (!product.getOwner().equals(username)) {
+            logger.warn("User {} cannot update a product not associated with them", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to update a product not your own");
         }
-        productsBuilder.releaseProduct(input);
+        boolean shouldUpdate = false;
+        if (Objects.nonNull(input.getDescription()) && !input.getDescription().equals(product.getDescription())) {
+            product.setDescription(input.getDescription());
+            shouldUpdate = true;
+        } else {
+            product.setDescription(null);
+        }
+        if (Objects.nonNull(input.getPrice()) && !input.getPrice().equals(product.getPrice())) {
+            product.setPrice(input.getPrice());
+            shouldUpdate = true;
+        } else {
+            product.setPrice(null);
+        }
+        if (Objects.nonNull(input.getReleaseDate())) {
+            if (product.getReleaseState().equals(Constants.RELEASE)) {
+                logger.warn("A product that has already been release cannot have the release date set");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A product that has already been release cannot have the release date set");
+            }
+            if (Objects.nonNull(input.getReleaseState()) && input.getReleaseState().equals(Constants.RELEASE)) {
+                logger.warn("A product that has been marked for immediate release cannot have the release date set");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A product that has been marked for immediate release cannot have the release date set");
+            }
+            product.setReleaseDate(input.getReleaseDate());
+            shouldUpdate = true;
+        } else {
+            product.setReleaseDate(null);
+        }
+        if (Objects.nonNull(input.getReleaseState()) && !input.getReleaseState().equals(product.getReleaseState())) {
+            if (input.getReleaseState().equals(Constants.DEVELOPMENT) && product.getReleaseState().equals(Constants.RELEASE)) {
+                logger.warn("A product cannot be un-released");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A product cannot be un-released");
+            }
+            product.setReleaseState(input.getReleaseState());
+            shouldUpdate = true;
+        } else {
+            product.setReleaseState(null);
+        }
+        if (shouldUpdate) {
+            productsBuilder.updateProduct(product);
+        }
     }
 }
