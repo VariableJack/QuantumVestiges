@@ -1,6 +1,7 @@
 import React from 'react'
 import { isUndefined } from 'lodash'
 
+import { FileInput } from '../../../shared/components'
 import { imageCheck, videoCheck, splitMediaFiles } from '../../../shared/utils'
 
 const FileUpload = props => {
@@ -20,9 +21,10 @@ const FileUpload = props => {
         <>
             <h1>Upload product files</h1>
             <h2>Core files here</h2>
-            <input
-                type="file"
-                className={`${errors.pageTwo.file && 'error-text'}`}
+            <FileInput
+                id="core-files"
+                multiple={false}
+                value={(file && [file]) || []}
                 onChange={event => {
                     const file = event.target.files[0]
                     setErrors({
@@ -34,11 +36,15 @@ const FileUpload = props => {
                     })
                     setFile(file)
                 }}
+                onFileRemove={file => {
+                    setFile(undefined)
+                }}
             />
             <h2>Thumbnail</h2>
-            <input
-                type="file"
-                className={`${errors.pageTwo.thumbnailFile && 'error-text'}`}
+            <FileInput
+                id="thumbnail"
+                multiple={false}
+                value={(thumbnailFile && [thumbnailFile]) || []}
                 onChange={event => {
                     const thumbnailFile = event.target.files[0]
                     setErrors({
@@ -50,11 +56,15 @@ const FileUpload = props => {
                     })
                     setThumbnailFile(thumbnailFile)
                 }}
+                onFileRemove={file => {
+                    setThumbnailFile(undefined)
+                }}
             />
             <h2>Additional videos and images</h2>
-            <input
-                type="file"
-                className={`${errors.pageTwo.assetFiles && 'error-text'}`}
+            <FileInput
+                id="assets"
+                multiple={true}
+                value={assetFiles}
                 onChange={event => {
                     let assetFiles = Array.from(event.target.files)
                     const fileCheckResults =
@@ -76,7 +86,14 @@ const FileUpload = props => {
                     }
                     setAssetFiles(assetFiles)
                 }}
-                multiple
+                onFileRemove={file => {
+                    const newFiles = [...assetFiles]
+                    newFiles.splice(
+                        newFiles.findIndex(existingFile => existingFile.name === file.name),
+                        1,
+                    )
+                    setAssetFiles(newFiles)
+                }}
             />
         </>
     )

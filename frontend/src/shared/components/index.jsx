@@ -1,4 +1,5 @@
 import Dropdown from './Dropdown'
+import FileInput from './FileInput'
 import Flashbar from './Flashbar'
 import Marquee from './Marquee'
 import Menubar from './Menubar'
@@ -13,6 +14,7 @@ import Wizard from './Wizard'
 
 export {
     Dropdown,
+    FileInput,
     Flashbar,
     Marquee,
     Menubar,

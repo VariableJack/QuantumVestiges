@@ -136,77 +136,81 @@ const Product = () => {
     }
 
     return (
-    (getProductIsLoading || product.productId === -1) && (<h1>Loading...</h1>) || (
-        <div>
-            <h1>Franchise {product.franchiseName}</h1>
-            <h2>Product: {product.productName}</h2>
-            <br />
-            <img src={product.thumbnail} />
-            <Marquee
-            items={product.assets.split(',')}
-            type={'media'}
-            scrollDirection={'horizontal'}
-            />
-            {(isPresentInOrder && (
-                <div>
-                    <br />
-                    {(!isUpdating && (
-                        <button
-                            onClick={() => {
-                                updateOrder({ action: 'remove', productId: product.productId })
-                            }}
-                        >
-                            Remove from Order
-                        </button>
-                    )) || <b>Removing from order...</b>}
-                </div>
-            )) ||
-                (!purchasedItems.find(
-                    purchasedGame => purchasedGame.productId === product.productId,
-                ) && (
+        ((getProductIsLoading || product.productId === -1) && <h1>Loading...</h1>) || (
+            <div>
+                <h1>Franchise {product.franchiseName}</h1>
+                <h2>Product: {product.productName}</h2>
+                <br />
+                <img src={product.thumbnail} />
+                <Marquee
+                    items={product.assets.split(',')}
+                    type={'media'}
+                    scrollDirection={'horizontal'}
+                />
+                {(isPresentInOrder && (
                     <div>
                         <br />
                         {(!isUpdating && (
-                            <span style={{ position: 'relative' }}>
-                                <button
-                                    onClick={() => {
-                                        updateOrder({
-                                            action: 'add',
-                                            productId: product.productId,
-                                            quantity: 1,
-                                        })
-                                    }}
-                                    disabled={!username}
-                                    onMouseOver={() => {
-                                        if (!username) {
-                                            document
-                                                .getElementById('product-add-to-cart-popover')
-                                                .classList.add('show')
-                                        }
-                                    }}
-                                    onMouseLeave={() => {
-                                        if (!username) {
-                                            document
-                                                .getElementById('product-add-to-cart-popover')
-                                                .classList.remove('show')
-                                        }
-                                    }}
-                                >
-                                    Add to Order
-                                </button>
-                                <span id="product-add-to-cart-popover" className="hidden-popover">
-                                    {LOGIN_POPOVER_MESSAGE}
+                            <button
+                                onClick={() => {
+                                    updateOrder({ action: 'remove', productId: product.productId })
+                                }}
+                            >
+                                Remove from Order
+                            </button>
+                        )) || <b>Removing from order...</b>}
+                    </div>
+                )) ||
+                    (!purchasedItems.find(
+                        purchasedGame => purchasedGame.productId === product.productId,
+                    ) && (
+                        <div>
+                            <br />
+                            {(!isUpdating && (
+                                <span style={{ position: 'relative' }}>
+                                    <button
+                                        onClick={() => {
+                                            updateOrder({
+                                                action: 'add',
+                                                productId: product.productId,
+                                                quantity: 1,
+                                            })
+                                        }}
+                                        disabled={!username}
+                                        onMouseOver={() => {
+                                            if (!username) {
+                                                document
+                                                    .getElementById('product-add-to-cart-popover')
+                                                    .classList.add('show')
+                                            }
+                                        }}
+                                        onMouseLeave={() => {
+                                            if (!username) {
+                                                document
+                                                    .getElementById('product-add-to-cart-popover')
+                                                    .classList.remove('show')
+                                            }
+                                        }}
+                                    >
+                                        Add to Order
+                                    </button>
+                                    <span
+                                        id="product-add-to-cart-popover"
+                                        className="hidden-popover"
+                                    >
+                                        {LOGIN_POPOVER_MESSAGE}
+                                    </span>
                                 </span>
-                            </span>
-                        )) || <b>Adding to order...</b>}
-                    </div>
-                )) || (
-                    <div>
-                        <br />
-                        <button onClick={onDownloadClick}>Download the product</button>
-                    </div>
-                )}
-        </div>
-    ))
+                            )) || <b>Adding to order...</b>}
+                        </div>
+                    )) || (
+                        <div>
+                            <br />
+                            <button onClick={onDownloadClick}>Download the product</button>
+                        </div>
+                    )}
+            </div>
+        )
+    )
 }
 export default Product

@@ -61,7 +61,7 @@ const ProductPageCreate = () => {
         releaseDate: 0,
     })
     const [thumbnailFile, setThumbnailFile] = useState(undefined)
-    const [assetFiles, setAssetFiles] = useState(undefined)
+    const [assetFiles, setAssetFiles] = useState([])
     const [selectedFranchise, setSelectedFranchise] = useState(DEFAULT_FRANCHISE)
     const [isUploadingFile, setIsUploadingFile] = useState(false)
     const [isUploadingFileSuccess, setIsUploadingFileSuccess] = useState(false)

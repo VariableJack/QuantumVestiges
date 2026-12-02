@@ -15,6 +15,29 @@ body {
 img {
   max-width: 600px;
 }
+svg {
+  margin: none;
+  padding: none;
+  width: 80%;
+  height: auto;
+}
+table {
+  border: 2px solid;
+  border-color: #000;
+  border-radius: 15px;
+  padding: 2px 6px 2px 6px;
+  margin: 2px 6px 2px 6px;
+}
+tbody {
+  margin: 0px 6px 0px 6px;
+}
+th, td {
+  border: 1px solid;
+  border-color: #000;
+  border-radius: 4px;
+  padding: 0px 6px 0px 6px;
+  margin: none;
+}
 .content-container {
   background-color: #d0d0d0;
   height: 90vh;
@@ -59,7 +82,7 @@ img {
   display: inline;
 }
 .d-ib {
-  display: inline block;
+  display: inline-block;
 }
 
 button {
@@ -68,7 +91,6 @@ button {
   width: 130px;
   height: 35px;
   margin-right: 5px;
-  background-color: #F2EB27;
 }
 
 button.primary {

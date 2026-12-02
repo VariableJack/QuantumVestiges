@@ -70,7 +70,12 @@ const Franchise = () => {
                         products.map(product => (
                             <>
                                 <div>
-                                    <h3>Product <a href={`/product?&productId=${product.productId}`}>{product.productName}</a></h3>
+                                    <h3>
+                                        Product{' '}
+                                        <a href={`/product?&productId=${product.productId}`}>
+                                            {product.productName}
+                                        </a>
+                                    </h3>
                                     <a href={`/product?&productId=${product.productId}`}>
                                         <img src={product.thumbnail} />
                                         <br />
