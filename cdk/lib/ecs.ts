@@ -117,8 +117,8 @@ export class EcsStack extends Stack {
             `${SERVICE_PREFIX}-frontend-${stage}-FargateService`,
             {
                 cluster,
-                cpu: 512,
-                memoryLimitMiB: 1024,
+                cpu: 256,
+                memoryLimitMiB: 512,
                 taskImageOptions: {
                     image: ContainerImage.fromAsset(join(__dirname, '../../frontend'), {
                         buildArgs: { stage },
