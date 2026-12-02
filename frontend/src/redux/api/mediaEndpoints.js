@@ -117,6 +117,18 @@ export const mediaEndpoints = gamerParadiseApiSlice.injectEndpoints({
             }),
             invalidateTags: ['products'],
         }),
+        updateProduct: builder.mutation({
+            query: ({ description, price, releaseState, releaseDate }) => ({
+                url: '/product/update',
+                method: 'POST',
+                body: {
+                    description,
+                    price,
+                    releaseState,
+                    releaseDate,
+                },
+            }),
+        }),
     }),
 })
 
@@ -138,4 +150,5 @@ export const {
     useCheckoutOrderMutation,
     useCreateFranchiseMutation,
     useCreateGameMutation,
+    useUpdateProductMutation,
 } = mediaEndpoints

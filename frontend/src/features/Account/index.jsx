@@ -391,169 +391,188 @@ const Account = props => {
     if (username) {
         return (
             <div>
-                <h1> Welcome back, {username} !</h1>
-                <span style={{ width: '50%' }} className="f-l">
-                    <h2>Your library</h2>
-                    {(!purchasedItems.length &&
-                        '...is empty! Please consider shopping around at your leisure.') ||
-                        ''}
-                    {purchasedItems.map(item => (
-                        <div>
-                            <a href={`/franchise?franchiseId=${item.franchiseId}`}>
-                                {item.franchiseName}
-                            </a>{' '}
-                            ||{' '}
-                            <a href={`/product?productId=${item.productId}`}>{item.productName}</a>
-                            <br />
-                        </div>
-                    ))}
-                    {(order.items.length && (
-                        <>
-                            <h2>Your current Order</h2>
-                            {order.items.map(item => (
+                <div className="mh-xs">
+                    <span>
+                        <h1> Welcome back, {username} !</h1>
+                        <div style={{ width: '50%' }} className="f-l">
+                            <h2>Your library</h2>
+                            {(!purchasedItems.length &&
+                                '...is empty! Please consider shopping around at your leisure.') ||
+                                ''}
+                            {purchasedItems.map(item => (
                                 <div>
-                                    <>
-                                        <span style={{ width: '50%' }} className="f-l">
-                                            <a href={`/franchise?franchiseId=${item.franchiseId}`}>
-                                                {item.franchiseName}
-                                            </a>{' '}
-                                            ||{' '}
-                                            <a href={`/product?productId=${item.productId}`}>
-                                                {item.productName}
-                                            </a>
-                                            {(item.quantity > 1 &&
-                                                ` - quantity ${item.quantity}`) ||
-                                                ''}
-                                        </span>
-                                        <span style={{ width: '50%' }} className="f-r">
-                                            ${item.purchasePrice}
-                                        </span>
-                                    </>
+                                    <a href={`/franchise?franchiseId=${item.franchiseId}`}>
+                                        {item.franchiseName}
+                                    </a>{' '}
+                                    ||{' '}
+                                    <a href={`/product?productId=${item.productId}`}>
+                                        {item.productName}
+                                    </a>
                                     <br />
-                                    {(!updateOrderIsUpdating && (
-                                        <button
-                                            onClick={() => {
-                                                handleRemove({
-                                                    action: 'remove',
-                                                    productId: item.productId,
-                                                })
-                                            }}
-                                        >
-                                            Remove from Order
-                                        </button>
-                                    )) || <b>Removing from order...</b>}
                                 </div>
                             ))}
-                            Total price: ${order.totalPurchasePrice}
+                            {(order.items.length && (
+                                <>
+                                    <h2>Your current Order</h2>
+                                    {order.items.map(item => (
+                                        <div>
+                                            <>
+                                                <span style={{ width: '50%' }} className="f-l">
+                                                    <a
+                                                        href={`/franchise?franchiseId=${item.franchiseId}`}
+                                                    >
+                                                        {item.franchiseName}
+                                                    </a>{' '}
+                                                    ||{' '}
+                                                    <a
+                                                        href={`/product?productId=${item.productId}`}
+                                                    >
+                                                        {item.productName}
+                                                    </a>
+                                                    {(item.quantity > 1 &&
+                                                        ` - quantity ${item.quantity}`) ||
+                                                        ''}
+                                                </span>
+                                                <span style={{ width: '50%' }} className="f-r">
+                                                    ${item.purchasePrice}
+                                                </span>
+                                            </>
+                                            <br />
+                                            {(!updateOrderIsUpdating && (
+                                                <button
+                                                    onClick={() => {
+                                                        handleRemove({
+                                                            action: 'remove',
+                                                            productId: item.productId,
+                                                        })
+                                                    }}
+                                                >
+                                                    Remove from Order
+                                                </button>
+                                            )) || <b>Removing from order...</b>}
+                                        </div>
+                                    ))}
+                                    Total price: ${order.totalPurchasePrice}
+                                    <br />
+                                    {(!checkoutOrderIsLoading && (
+                                        <button
+                                            onClick={() => {
+                                                checkoutOrder()
+                                                // TODO - integrate payment processing here
+                                            }}
+                                        >
+                                            Checkout order
+                                        </button>
+                                    )) || <b>Checking out...</b> || <></>}
+                                </>
+                            )) || <></>}
+                        </div>
+                        <div style={{ width: '50%' }} className="f-r">
+                            <h2>Your notification preferences</h2>
+                            <RadioGroup
+                                options={[{ label: 'Disabled' }, { label: 'Enabled' }]}
+                                items={preferences.notifications.map(notificationPreference => ({
+                                    subId: notificationPreference.notificationType,
+                                    label: `${notificationPreference.notificationType} (${notificationPreference.frequency})`,
+                                    isEnabled: notificationPreference.isEnabled,
+                                }))}
+                                onChange={handlePreferenceChange}
+                            />
+                            <button className="notification-button" onClick={handlePreferenceSave}>
+                                Update notification preferences
+                            </button>
                             <br />
-                            {(!checkoutOrderIsLoading && (
-                                <button
-                                    onClick={() => {
-                                        checkoutOrder()
-                                        // TODO - integrate payment processing here
-                                    }}
-                                >
-                                    Checkout order
-                                </button>
-                            )) || <b>Checking out...</b> || <></>}
-                        </>
-                    )) || <></>}
-                </span>
-                <span style={{ width: '50%' }} className="f-r">
-                    <h2>Your notification preferences</h2>
-                    <RadioGroup
-                        options={[{ label: 'Disabled' }, { label: 'Enabled' }]}
-                        items={preferences.notifications.map(notificationPreference => ({
-                            subId: notificationPreference.notificationType,
-                            label: `${notificationPreference.notificationType} (${notificationPreference.frequency})`,
-                            isEnabled: notificationPreference.isEnabled,
-                        }))}
-                        onChange={handlePreferenceChange}
-                    />
-                    <button className="notification-button" onClick={handlePreferenceSave}>
-                        Update notification preferences
-                    </button>
-                    <br />
+                            <hr
+                                style={{
+                                    width: '95%',
+                                    height: '4px',
+                                    color: 'black',
+                                    backgroundColor: 'black',
+                                }}
+                            />
+                            <h2>Order history</h2>
+                            {(!orderHistory.length &&
+                                '...is empty! Not to worry, this will fill up as you make orders') ||
+                                ''}
+                            {orderHistory.map(order => {
+                                return (
+                                    <>
+                                        <div>
+                                            <span style={{ width: '50%' }} className="m-n p-n f-l">
+                                                <h3 className="m-n p-n">{order.orderStatus}</h3>
+                                            </span>
+                                            <span style={{ width: '50%' }} className="f-r">
+                                                {(order.orderStatus === 'COMPLETED' &&
+                                                    `Checked out at ${formatTimestamp(order.checkoutTime)}`) ||
+                                                    `Refunded at ${formatTimestamp(order.refundTime)}`}
+                                            </span>
+                                            <br />
+                                        </div>
+                                        <br />
+                                        <br />
+                                        {order.items.map(item => {
+                                            return (
+                                                <>
+                                                    <span style={{ width: '50%' }} className="f-l">
+                                                        <a
+                                                            href={`/franchise?franchiseId=${item.franchiseId}`}
+                                                        >
+                                                            {item.franchiseName}
+                                                        </a>{' '}
+                                                        ||{' '}
+                                                        <a
+                                                            href={`/product?productId=${item.productId}`}
+                                                        >
+                                                            {item.productName}
+                                                        </a>
+                                                        {(item.quantity > 1 &&
+                                                            ` - quantity ${item.quantity}`) ||
+                                                            ''}
+                                                    </span>
+                                                    <span style={{ width: '50%' }} className="f-r">
+                                                        ${item.purchasePrice}
+                                                    </span>
+                                                </>
+                                            )
+                                        })}
+                                        Total price: ${order.totalPurchasePrice}
+                                        <hr
+                                            style={{
+                                                width: '95%',
+                                                height: '6px',
+                                                color: 'black',
+                                                backgroundColor: 'black',
+                                            }}
+                                        />
+                                    </>
+                                )
+                            })}
+                        </div>
+                    </span>
                     <hr
                         style={{
-                            width: '95%',
-                            height: '10px',
+                            width: '100%',
+                            height: '6px',
                             color: 'black',
                             backgroundColor: 'black',
                         }}
                     />
-                    <h2>Order history</h2>
-                    {(!orderHistory.length &&
-                        '...is empty! Not to worry, this will fill up as you make orders') ||
-                        ''}
-                    {orderHistory.map(order => {
-                        return (
-                            <>
-                                <div>
-                                    <span style={{ width: '50%' }} className="m-n p-n f-l">
-                                        <h3 className="m-n p-n">{order.orderStatus}</h3>
-                                    </span>
-                                    <span style={{ width: '50%' }} className="f-r">
-                                        {(order.orderStatus === 'COMPLETED' &&
-                                            `Checked out at ${formatTimestamp(order.checkoutTime)}`) ||
-                                            `Refunded at ${formatTimestamp(order.refundTime)}`}
-                                    </span>
-                                    <br />
-                                </div>
-                                <br />
-                                <br />
-                                {order.items.map(item => {
-                                    return (
-                                        <>
-                                            <span style={{ width: '50%' }} className="f-l">
-                                                <a
-                                                    href={`/franchise?franchiseId=${item.franchiseId}`}
-                                                >
-                                                    {item.franchiseName}
-                                                </a>{' '}
-                                                ||{' '}
-                                                <a href={`/product?productId=${item.productId}`}>
-                                                    {item.productName}
-                                                </a>
-                                                {(item.quantity > 1 &&
-                                                    ` - quantity ${item.quantity}`) ||
-                                                    ''}
-                                            </span>
-                                            <span style={{ width: '50%' }} className="f-r">
-                                                ${item.purchasePrice}
-                                            </span>
-                                        </>
-                                    )
-                                })}
-                                Total price: ${order.totalPurchasePrice}
-                                <hr
-                                    style={{
-                                        width: '95%',
-                                        height: '6px',
-                                        color: 'black',
-                                        backgroundColor: 'black',
-                                    }}
-                                />
-                            </>
-                        )
-                    })}
-                </span>
-                <br />
-                <button
-                    onClick={() => {
-                        auth.removeUser()
-                        dispatch(clearUsername())
-                        dispatch(clearGroup())
-                        localStorage.setItem('accessToken', '')
-                        dispatch(clearOrder())
-                        dispatch(clearOrderHistory())
-                        dispatch(clearPurchasedItems())
-                        dispatch(clearPreferences())
-                        dispatch(clearSubscriptions())
-                    }}
-                >
-                    Sign out
-                </button>
+                    <button
+                        onClick={() => {
+                            auth.removeUser()
+                            dispatch(clearUsername())
+                            dispatch(clearGroup())
+                            localStorage.setItem('accessToken', '')
+                            dispatch(clearOrder())
+                            dispatch(clearOrderHistory())
+                            dispatch(clearPurchasedItems())
+                            dispatch(clearPreferences())
+                            dispatch(clearSubscriptions())
+                        }}
+                    >
+                        Sign out
+                    </button>
+                </div>
             </div>
         )
     }
