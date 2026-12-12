@@ -6,14 +6,34 @@
     <resultMap id="FranchiseResultMap" type="FranchiseDAODTO">
         <id property="franchiseId" column="franchise_id"/>
         <result property="franchiseName" column="franchise_name"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <result property="owner" column="owner"/>
+        <result property="lastUpdateTime" column="last_update_time"/>
     </resultMap>
 
     <select id="getFranchises" resultMap="FranchiseResultMap">
-        SELECT * FROM franchises;
+        SELECT
+            franchise_id,
+            franchise_name,
+            description,
+            create_time,
+            users.username as owner,
+            last_update_time
+        FROM franchises
+        JOIN users ON users.user_id = franchises.owner;
     </select>
 
     <select id="getFranchiseByFilters" parameterType="FranchiseDAODTO" resultMap="FranchiseResultMap">
-        SELECT * FROM franchises
+        SELECT
+            franchise_id,
+            franchise_name,
+            description,
+            create_time,
+            users.username as owner,
+            last_update_time
+        FROM franchises
+        JOIN users ON users.user_id = franchises.owner
         <where>
         <if test="franchise.franchiseId != null">
             AND franchise_id = #{franchise.franchiseId}
@@ -27,6 +47,10 @@
 
     <insert id="insertFranchise" parameterType="FranchiseDAODTO"
         useGeneratedKeys="true" keyColumn="franchise_id" keyProperty="franchiseId">
-        INSERT INTO franchises(franchise_name) VALUES(#{franchise.franchiseName});
+        INSERT INTO franchises(franchise_name, owner, description)
+        SELECT #{franchise.franchiseName},
+            user_id,
+            #{franchise.description}
+         FROM users WHERE username = #{product.owner};
     </insert>
 </mapper>

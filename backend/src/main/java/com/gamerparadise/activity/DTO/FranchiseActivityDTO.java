@@ -5,6 +5,8 @@ import lombok.Data;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 
+import java.sql.Timestamp;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -12,4 +14,7 @@ import lombok.NoArgsConstructor;
 public class FranchiseActivityDTO {
     private Long franchiseId;
     private String franchiseName;
+    private String description;
+    private Timestamp createTime;
+    private Timestamp lastUpdateTime;
 }
