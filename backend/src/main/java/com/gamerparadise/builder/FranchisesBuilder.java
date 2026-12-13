@@ -40,4 +40,8 @@ public class FranchisesBuilder {
             .convertFranchiseComponentDTOToDAODTO(franchise));
         return franchisesBuilderConverter.convertFranchiseDAODTOToComponentDTO(output);
     }
+
+    public void updateFranchise(@NonNull FranchiseComponentDTO franchise) {
+        franchisesDAO.updateFranchise(franchisesBuilderConverter.convertFranchiseComponentDTOToDAODTO(franchise));
+    }
 }

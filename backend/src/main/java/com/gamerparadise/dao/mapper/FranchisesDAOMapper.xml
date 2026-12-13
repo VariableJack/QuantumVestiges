@@ -53,4 +53,11 @@
             #{franchise.description}
          FROM users WHERE username = #{product.owner};
     </insert>
+
+    <update id="updateFranchise" parameterType="FranchiseDAODTO">
+        UPDATE products SET
+            description = #{franchise.description},
+            franchise_name = #{franchise.franchiseName}
+        WHERE product_id = #{franchise.franchiseId};
+    </update>
 </mapper>

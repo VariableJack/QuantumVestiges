@@ -136,8 +136,14 @@
 
     <update id="updateProduct" parameterType="ProductDAODTO">
         UPDATE products SET
-            release_date = CURRENT_DATE(),
-            release_state = 'RELEASE'
+            description = #{product.description},
+            thumbnail = #{product.thumbnail},
+            assets = #{product.assets},
+            <if test="product.releaseState == 'RELEASE'">
+                releaseDate = CURRENT_DATE(),
+            </if>
+            release_state = #{product.releaseState},
+            price = #{product.price}
         WHERE product_id = #{product.productId};
     </update>
 </mapper>

@@ -21,6 +21,7 @@ public class FranchisesBuilderConverter {
             .franchiseName(input.getFranchiseName())
             .description(input.getDescription())
             .createTime(input.getCreateTime())
+            .owner(input.getOwner())
             .lastUpdateTime(input.getLastUpdateTime())
             .build();
     }

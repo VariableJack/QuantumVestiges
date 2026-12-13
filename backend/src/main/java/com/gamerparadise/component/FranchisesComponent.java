@@ -42,4 +42,27 @@ public class FranchisesComponent {
         }
         return franchisesBuilder.insertFranchise(input);
     }
+
+    public void updateFranchise(@NonNull FranchiseComponentDTO input, @NonNull String username) {
+        final FranchiseComponentDTO franchise = franchisesBuilder.getFranchiseByFilters(FranchiseComponentDTO.builder().franchiseId(input.getFranchiseId()).build());
+        final String franchiseName = franchise.getFranchiseName();
+        if (Objects.isNull(franchise)) {
+            logger.warn("Franchise {} does not exist", franchiseName);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Franchise with name %s does not exist", franchiseName));
+        }
+        if (!franchise.getOwner().equals(username)) {
+            logger.warn("User {} cannot update a franchise not associated with them", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to update a franchise not your own");
+        }
+        boolean shouldUpdate = false;
+        if (Objects.nonNull(input.getDescription()) && !input.getDescription().equals(franchise.getDescription())) {
+            franchise.setDescription(input.getDescription());
+            shouldUpdate = true;
+        } else {
+            franchise.setDescription(null);
+        }
+        if (shouldUpdate) {
+            franchisesBuilder.updateFranchise(franchise);
+        }
+    }
 }

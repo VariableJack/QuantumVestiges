@@ -74,13 +74,13 @@ public class ProductsDAO {
         }
     }
 
-    public void updateProduct(@NonNull ProductDAODTO input) {
+    public void updateProduct(@NonNull ProductDAODTO product) {
         final Date startDate = new Date();
-        logger.info("Releasing product {}", input);
+        logger.info("Updating product {}", product);
         try {
-            mapper.updateProduct(input);
+            mapper.updateProduct(product);
         } catch (Exception e) {
-            logger.error("releaseProduct failed due to ", e);
+            logger.error("updateProduct failed due to ", e);
             throw e;
         } finally {
             logger.info("Finished running SQL query in {} ms", Utility.getElapsedTime(startDate));

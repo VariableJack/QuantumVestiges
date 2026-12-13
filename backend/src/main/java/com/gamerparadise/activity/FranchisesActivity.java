@@ -16,6 +16,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import org.apache.commons.lang3.StringUtils;
+
 import lombok.NonNull;
 import java.util.List;
 import java.util.Objects;
@@ -71,5 +73,19 @@ public class FranchisesActivity {
         final FranchiseComponentDTO output = franchisesComponent.insertFranchise(franchisesActivityConverter.convertFranchiseActivityDTOToComponentDTO(input));
         logger.info("Finished processing createFranchise");
         return franchisesActivityConverter.convertFranchiseComponentDTOToActivityDTO(output);
+    }
+
+    @PostMapping(name="UpdateFranchise",path="/franchise/update")
+    public void updateFranchise(@AuthenticationPrincipal Jwt jwt, @NonNull @RequestBody FranchiseActivityDTO input) {
+        final String username = jwt.getClaimAsString("username");
+        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        if (!group.equals("admin")) {
+            logger.warn("User {} cannot update this franchise", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to update this franchise");
+        }
+        logger.info("Beginning to process updateFranchise with input {} for user {} under group", input, username, group);
+        final FranchiseComponentDTO convertedInput = franchisesActivityConverter.convertFranchiseActivityDTOToComponentDTO(input);
+        franchisesComponent.updateFranchise(convertedInput, username);
+        logger.info("Finished processing updateFranchise");
     }
 }

@@ -12,5 +12,6 @@ public class FranchiseDAODTO {
     private String franchiseName;
     private String description;
     private Timestamp createTime;
+    private String owner;
     private Timestamp lastUpdateTime;
 }

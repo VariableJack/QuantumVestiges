@@ -167,7 +167,7 @@ public class ProductsComponent {
             product.setReleaseDate(null);
         }
         if (Objects.nonNull(input.getReleaseState()) && !input.getReleaseState().equals(product.getReleaseState())) {
-            if (input.getReleaseState().equals(Constants.DEVELOPMENT) && product.getReleaseState().equals(Constants.RELEASE)) {
+            if (input.getReleaseState().equals(Constants.DEVELOPMENT)) {
                 logger.warn("A product cannot be un-released");
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A product cannot be un-released");
             }

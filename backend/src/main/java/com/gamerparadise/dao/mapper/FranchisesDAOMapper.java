@@ -15,4 +15,5 @@ public interface FranchisesDAOMapper {
     public List<FranchiseDAODTO> getFranchises();
     public FranchiseDAODTO getFranchiseByFilters(@Param("franchise") @NonNull FranchiseDAODTO franchise);
     public void insertFranchise(@Param("franchise") FranchiseDAODTO franchise);
+    public void updateFranchise(@Param("franchise") FranchiseDAODTO franchise);
 }

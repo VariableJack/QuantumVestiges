@@ -59,4 +59,17 @@ public class FranchisesDAO {
             logger.info("Finished running SQL query in {} ms", Utility.getElapsedTime(startDate));
         }
     }
+
+    public void updateFranchise(@NonNull FranchiseDAODTO franchise) {
+        final Date startDate = new Date();
+        logger.info("Updaing franchise {}", franchise);
+        try {
+            mapper.updateFranchise(franchise);
+        } catch (Exception e) {
+            logger.error("updateFranchise failed due to ", e);
+            throw e;
+        } finally {
+            logger.info("Finished running SQL query in {} ms", Utility.getElapsedTime(startDate));
+        }
+    }
 }
