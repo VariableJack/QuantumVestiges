@@ -63,6 +63,12 @@ const Franchise = () => {
         <div>
             <h1>{franchise.franchiseName}</h1>
             {(isLoading && <h2>Loading...</h2>) || <></>}
+            {(franchise.description && (
+                <div>
+                    <h3>Description</h3>
+                    <p>{franchise.description}</p>
+                </div>
+            )) || <></>}
             {(products && (
                 <div>
                     <h2>Products:</h2>

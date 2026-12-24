@@ -26,8 +26,14 @@ const FranchisePageCreate = () => {
             isSuccess: createFranchiseIsSuccess,
         },
     ] = useCreateFranchiseMutation()
-    const [franchiseName, setFranchiseName] = useState('')
-    const [error, setError] = useState(false)
+    const [payload, setPayload] = useState({
+        franchise: '',
+        description: '',
+    })
+    const [errors, setErrors] = useState({
+        franchiseName: false,
+        description: false,
+    })
 
     const isLoadingArray = [
         {
@@ -62,7 +68,7 @@ const FranchisePageCreate = () => {
 
     const createFranchise = async input => {
         try {
-            const response = await triggerCreateFranchise({ franchiseName }).unwrap()
+            const response = await triggerCreateFranchise(input).unwrap()
             window.location.href = `/franchise?franchiseId=${response.franchiseId}`
         } catch (e) {}
     }
@@ -74,26 +80,52 @@ const FranchisePageCreate = () => {
         )) || (
             <>
                 <h1>Create Franchise</h1>
-                <div className="textarea-header">
-                    Please enter a title{' '}
-                    <b>
-                        <i>(*Required*)</i>
-                    </b>
-                </div>
+                <h2>Franchise Name</h2>
                 <input
-                    className={`title ${(error && 'error-text') || 'no-error-text'}`}
-                    value={franchiseName}
+                    className={`${(errors.franchiseName && 'error-text') || 'no-error-text'}`}
+                    value={payload.franchiseName}
                     onChange={event => {
-                        setFranchiseName(event.nativeEvent.srcElement.value)
-                        setError(event.nativeEvent.srcElement.value.length === 0)
+                        const newFranchiseName = event.nativeEvent.srcElement.value
+                        setPayload({
+                            ...payload,
+                            franchiseName: newFranchiseName,
+                        })
+                        setErrors({
+                            ...errors,
+                            franchiseName: newFranchiseName.length === 0,
+                        })
                     }}
                     placeholder={'Enter franchise name here'}
+                />
+                <h2>Description</h2>
+                <textarea
+                    className={`${(errors.description && 'error-text') || 'no-error-text'}`}
+                    value={payload.description}
+                    onChange={event => {
+                        const newDescription = event.nativeEvent.srcElement.value
+                        setPayload({
+                            ...payload,
+                            description: newDescription,
+                        })
+                        setErrors({
+                            ...errors,
+                            description: newDescription.length === 0,
+                        })
+                    }}
+                    placeholder={'Enter description here'}
                 />
                 <div>
                     <button
                         onClick={() => {
-                            setError(franchiseName.length === 0)
-                            if (franchiseName) createFranchise({ franchiseName })
+                            setErrors({
+                                franchiseName: payload.franchiseName.length === 0,
+                                description: payload.description.length === 0,
+                            })
+                            if (payload.franchiseName && payload.description)
+                                createFranchise({
+                                    franchiseName: payload.franchiseName.trim(),
+                                    description: payload.description.trim(),
+                                })
                         }}
                     >
                         Finalize and upload

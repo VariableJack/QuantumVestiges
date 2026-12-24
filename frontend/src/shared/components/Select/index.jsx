@@ -2,10 +2,11 @@ import React from 'react'
 import '../../../styles/App.css'
 
 const Select = props => {
-    const { items, selectedItem, onChange } = props
+    const { items, selectedItem, onChange, disabled = false } = props
     return (
         <div>
             <select
+                disabled={disabled}
                 style={{ width: '200px' }}
                 onChange={event => {
                     const id = parseInt(event.target.value)

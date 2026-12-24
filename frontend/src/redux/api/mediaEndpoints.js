@@ -64,11 +64,12 @@ export const mediaEndpoints = gamerParadiseApiSlice.injectEndpoints({
         }),
         // Admin
         createFranchise: builder.mutation({
-            query: ({ franchiseName }) => ({
+            query: ({ franchiseName, description }) => ({
                 url: '/franchise/create',
                 method: 'POST',
                 body: {
                     franchiseName,
+                    description
                 },
             }),
             invalidateTags: ['franchises'],
