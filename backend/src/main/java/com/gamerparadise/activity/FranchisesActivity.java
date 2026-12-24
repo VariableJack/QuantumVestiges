@@ -69,9 +69,10 @@ public class FranchisesActivity {
             logger.warn("User {} cannot create a new franchise", username);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to create a new franchise");
         }
-        logger.info("Beginning to process createFranchise with input {} for user {} under group", input, username, group);
+        logger.info("Beginning to process createFranchise with input {} for user {} under group {}", input, username, group);
+        input.setOwner(username);
         final FranchiseComponentDTO output = franchisesComponent.insertFranchise(franchisesActivityConverter.convertFranchiseActivityDTOToComponentDTO(input));
-        logger.info("Finished processing createFranchise");
+        logger.info("Finished processing createFranchise {}", output);
         return franchisesActivityConverter.convertFranchiseComponentDTOToActivityDTO(output);
     }
 
@@ -83,7 +84,7 @@ public class FranchisesActivity {
             logger.warn("User {} cannot update this franchise", username);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to update this franchise");
         }
-        logger.info("Beginning to process updateFranchise with input {} for user {} under group", input, username, group);
+        logger.info("Beginning to process updateFranchise with input {} for user {} under group {}", input, username, group);
         final FranchiseComponentDTO convertedInput = franchisesActivityConverter.convertFranchiseActivityDTOToComponentDTO(input);
         franchisesComponent.updateFranchise(convertedInput, username);
         logger.info("Finished processing updateFranchise");

@@ -51,13 +51,13 @@
         SELECT #{franchise.franchiseName},
             user_id,
             #{franchise.description}
-         FROM users WHERE username = #{product.owner};
+         FROM users WHERE username = #{franchise.owner};
     </insert>
 
     <update id="updateFranchise" parameterType="FranchiseDAODTO">
-        UPDATE products SET
+        UPDATE franchises SET
             description = #{franchise.description},
             franchise_name = #{franchise.franchiseName}
-        WHERE product_id = #{franchise.franchiseId};
+        WHERE franchise_id = #{franchise.franchiseId};
     </update>
 </mapper>

@@ -12,6 +12,7 @@ public class FranchisesActivityConverter {
         return FranchiseComponentDTO.builder()
             .franchiseName(input.getFranchiseName())
             .description(input.getDescription())
+            .owner(input.getOwner())
             .build();
     }
 

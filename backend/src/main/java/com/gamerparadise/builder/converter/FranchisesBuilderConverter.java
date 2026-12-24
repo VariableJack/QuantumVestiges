@@ -12,6 +12,7 @@ public class FranchisesBuilderConverter {
         return FranchiseDAODTO.builder()
             .franchiseName(input.getFranchiseName())
             .description(input.getDescription())
+            .owner(input.getOwner())
             .build();
     }
 

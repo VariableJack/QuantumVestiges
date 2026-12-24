@@ -135,7 +135,7 @@ public class ProductsActivity {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to update this product");
         }
         final ProductComponentDTO convertedInput = productsActivityConverter.convertProductActivityDTOToComponentDTO(input);
-        logger.info("Beginning to process updateProduct with input {} for user {} under group", input, username, group);
+        logger.info("Beginning to process updateProduct with input {} for user {} under group {}", input, username, group);
         productsComponent.updateProduct(convertedInput, username);
         logger.info("Finished updating product");
     }
