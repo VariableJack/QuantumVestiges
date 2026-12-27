@@ -68,11 +68,7 @@ public class ProductsActivity {
     @PostMapping(name="UploadProduct",path="/product/create")
     public ProductActivityDTO uploadProduct(@AuthenticationPrincipal Jwt jwt, @NonNull @RequestBody ProductActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
-        if (!group.equals("admin")) {
-            logger.warn("User {} cannot create a new product", username);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to create a new product");
-        }
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         if (StringUtils.isAllBlank(input.getProductName())
             || StringUtils.isAllBlank(input.getProductType())
             || StringUtils.isAllBlank(input.getDescription())
@@ -82,12 +78,12 @@ public class ProductsActivity {
         if (StringUtils.isAllBlank(input.getAssets())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Asset list must contain at least one asset");
         }
-        logger.info("Beginning to process uploadProduct with input {} for user {} under group {}", input, username, group);
+        logger.info("Beginning to process uploadProduct with input {} for user {} under groups {}", input, username, groups);
         final ProductComponentDTO convertedInput = productsActivityConverter.convertProductActivityDTOToComponentDTO(input);
         convertedInput.setOwner(username);
         final boolean shouldSetReleaseDate = convertedInput.getReleaseDate().getTime() == 0 && convertedInput.getReleaseState().equals(Constants.DEVELOPMENT);
         convertedInput.setReleaseDate(shouldSetReleaseDate ? null : convertedInput.getReleaseDate());
-        final ProductComponentDTO output = productsComponent.uploadProduct(convertedInput);
+        final ProductComponentDTO output = productsComponent.uploadProduct(convertedInput, username, groups);
         final ProductActivityDTO convertedOutput = productsActivityConverter.convertProductComponentDTOToActivityDTO(output);
         logger.info("Finished processing uploadProduct on {}", convertedOutput);
         return convertedOutput;

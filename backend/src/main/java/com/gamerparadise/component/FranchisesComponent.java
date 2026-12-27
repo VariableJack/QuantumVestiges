@@ -13,6 +13,8 @@ import java.util.Objects;
 
 import com.gamerparadise.builder.FranchisesBuilder;
 import com.gamerparadise.component.dto.FranchiseComponentDTO;
+import com.gamerparadise.shared.Constants;
+import com.gamerparadise.shared.Utility;
 
 @Component
 public class FranchisesComponent {
@@ -33,9 +35,13 @@ public class FranchisesComponent {
         return output;
     }
 
-    public FranchiseComponentDTO insertFranchise(@NonNull FranchiseComponentDTO input) {
+    public FranchiseComponentDTO insertFranchise(@NonNull FranchiseComponentDTO input, @NonNull String username, @NonNull List<String> groups) {
         final String franchiseName = input.getFranchiseName();
         final FranchiseComponentDTO output = franchisesBuilder.getFranchiseByFilters(input);
+        if (!Utility.listContainSharedElement(groups, Constants.DEVELOPMENT_TEAM)) {
+            logger.warn("User {} cannot create a franchise", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to create a franchise");
+        }
         if (Objects.nonNull(output)) {
             logger.warn("Franchise {} already exists", franchiseName);
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Franchise with name %s already exists", franchiseName));
@@ -43,12 +49,16 @@ public class FranchisesComponent {
         return franchisesBuilder.insertFranchise(input);
     }
 
-    public void updateFranchise(@NonNull FranchiseComponentDTO input, @NonNull String username) {
+    public void updateFranchise(@NonNull FranchiseComponentDTO input, @NonNull String username, @NonNull List<String> groups) {
         final FranchiseComponentDTO franchise = franchisesBuilder.getFranchiseByFilters(FranchiseComponentDTO.builder().franchiseId(input.getFranchiseId()).build());
         final String franchiseName = franchise.getFranchiseName();
         if (Objects.isNull(franchise)) {
             logger.warn("Franchise {} does not exist", franchiseName);
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Franchise with name %s does not exist", franchiseName));
+        }
+        if (!Utility.listContainSharedElement(groups, Constants.DEVELOPMENT_TEAM)) {
+            logger.warn("User {} cannot update a franchise ", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to create a franchise");
         }
         if (!franchise.getOwner().equals(username)) {
             logger.warn("User {} cannot update a franchise not associated with them", username);

@@ -64,14 +64,10 @@ public class FranchisesActivity {
     @PostMapping(name="CreateFranchise",path="/franchise/create")
     public FranchiseActivityDTO createFranchise(@AuthenticationPrincipal Jwt jwt, @NonNull @RequestBody FranchiseActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
-        if (!group.equals("admin")) {
-            logger.warn("User {} cannot create a new franchise", username);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to create a new franchise");
-        }
-        logger.info("Beginning to process createFranchise with input {} for user {} under group {}", input, username, group);
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
+        logger.info("Beginning to process createFranchise with input {} for user {} under groups {}", input, username, groups);
         input.setOwner(username);
-        final FranchiseComponentDTO output = franchisesComponent.insertFranchise(franchisesActivityConverter.convertFranchiseActivityDTOToComponentDTO(input));
+        final FranchiseComponentDTO output = franchisesComponent.insertFranchise(franchisesActivityConverter.convertFranchiseActivityDTOToComponentDTO(input), username, groups);
         logger.info("Finished processing createFranchise {}", output);
         return franchisesActivityConverter.convertFranchiseComponentDTOToActivityDTO(output);
     }
@@ -79,14 +75,10 @@ public class FranchisesActivity {
     @PostMapping(name="UpdateFranchise",path="/franchise/update")
     public void updateFranchise(@AuthenticationPrincipal Jwt jwt, @NonNull @RequestBody FranchiseActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
-        if (!group.equals("admin")) {
-            logger.warn("User {} cannot update this franchise", username);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to update this franchise");
-        }
-        logger.info("Beginning to process updateFranchise with input {} for user {} under group {}", input, username, group);
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
+        logger.info("Beginning to process updateFranchise with input {} for user {} under groups {}", input, username, groups);
         final FranchiseComponentDTO convertedInput = franchisesActivityConverter.convertFranchiseActivityDTOToComponentDTO(input);
-        franchisesComponent.updateFranchise(convertedInput, username);
+        franchisesComponent.updateFranchise(convertedInput, username, groups);
         logger.info("Finished processing updateFranchise");
     }
 }

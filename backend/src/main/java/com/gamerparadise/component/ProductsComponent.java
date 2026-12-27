@@ -24,6 +24,7 @@ import com.gamerparadise.component.dto.GetInstallerOutputComponentDTO;
 import com.gamerparadise.component.dto.GeneratePresignedUrlsComponentDTO;
 import com.gamerparadise.component.dto.GeneratePresignedUrlsOutputComponentDTO;
 import com.gamerparadise.shared.Constants;
+import com.gamerparadise.shared.Utility;
 
 @Component
 public class ProductsComponent {
@@ -79,8 +80,12 @@ public class ProductsComponent {
         return output;
     }
 
-    public ProductComponentDTO uploadProduct(@NonNull ProductComponentDTO input) {
+    public ProductComponentDTO uploadProduct(@NonNull ProductComponentDTO input, @NonNull String username, @NonNull List<String> groups) {
         final ProductComponentDTO product = productsBuilder.getProductByFilters(input);
+        if (!Utility.listContainSharedElement(groups, Constants.DEVELOPMENT_TEAM)) {
+            logger.warn("User {} cannot create a franchise", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to create a franchise");
+        }
         if (Objects.nonNull(product)) {
             final String productName = product.getProductName();
             logger.warn("Product {} already exists", productName);
