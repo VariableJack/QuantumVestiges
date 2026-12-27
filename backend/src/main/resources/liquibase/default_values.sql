@@ -5,4 +5,4 @@ INSERT INTO notification_types (
   notification_type,
   frequency,
   email_template
-) VALUES ('Newsletter', 'WEEKLY', 'WeeklyNewsletter');
+) VALUES ('Newsletter', 'MONTHLY', 'MonthlyNewsletter');

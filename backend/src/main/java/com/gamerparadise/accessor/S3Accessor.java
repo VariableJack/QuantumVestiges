@@ -73,6 +73,7 @@ public class S3Accessor {
                 .bucket(bucketName)
                 .prefix(folder)
                 .maxKeys(S3_MAX_KEYS)
+                .continuationToken(continuationToken)
                 .build();
             final ListObjectsV2Response response = s3Client.listObjectsV2(request);
             response.contents().stream().forEach((object) -> {

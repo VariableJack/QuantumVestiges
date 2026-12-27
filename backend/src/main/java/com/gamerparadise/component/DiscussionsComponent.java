@@ -17,6 +17,7 @@ import com.gamerparadise.builder.DiscussionsBuilder;
 import com.gamerparadise.component.dto.ThreadComponentDTO;
 import com.gamerparadise.component.dto.ThreadCommentComponentDTO;
 import com.gamerparadise.shared.Constants;
+import com.gamerparadise.shared.Utility;
 
 @Component
 public class DiscussionsComponent {
@@ -28,13 +29,14 @@ public class DiscussionsComponent {
         return discussionsBuilder.getSupportRequests(username);
     }
 
-    public ThreadComponentDTO getDetailedSupportRequest(@NonNull String username, @NonNull String group, @NonNull Integer threadId) {
+    public ThreadComponentDTO getDetailedSupportRequest(@NonNull String username, @NonNull List<String> groups, @NonNull Integer threadId) {
         final ThreadComponentDTO thread = discussionsBuilder.getDetailedSupportRequest(threadId);
         if (Objects.isNull(thread)) {
             logger.warn("Support request {} does not exist", threadId);
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Support request at id %s does not exist", threadId));
         }
-        if (group.equals("admin") ||  thread.getAuthor().equals(username)) {
+        if (Utility.listContainSharedElement(groups, Constants.MODERATION_TEAM)
+             || thread.getAuthor().equals(username)) {
             return thread;
         }
         logger.warn("User {} cannot access this support request", username);
@@ -45,14 +47,31 @@ public class DiscussionsComponent {
         return discussionsBuilder.createSupportRequest(thread);
     }
 
-    public ThreadCommentComponentDTO addSupportRequestComment(@NonNull ThreadCommentComponentDTO comment, @NonNull String group) {
-        final ThreadComponentDTO thread = this.getDetailedSupportRequest(comment.getAuthor(), group, comment.getThreadId());
-        return discussionsBuilder.addSupportRequestComment(comment);
+    public ThreadCommentComponentDTO addSupportRequestComment(@NonNull ThreadCommentComponentDTO comment, @NonNull String username, @NonNull List<String> groups) {
+        final Integer threadId = comment.getThreadId();
+        final ThreadComponentDTO thread = this.getDetailedSupportRequest(comment.getAuthor(), groups, threadId);
+        if (Objects.isNull(thread)) {
+            logger.warn("Support request {} does not exist", threadId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Support request at id %s does not exist", threadId));
+        }
+        if (Utility.listContainSharedElement(groups, Constants.MODERATION_TEAM) ||  thread.getAuthor().equals(username)) {
+            return discussionsBuilder.addSupportRequestComment(comment);
+        }
+        logger.warn("User {} cannot add a comment to this support request", username);
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to add a comment to this support request");
     }
 
-    public ThreadCommentComponentDTO closeSupportRequest(@NonNull ThreadCommentComponentDTO input, @NonNull String group) {
+    public ThreadCommentComponentDTO closeSupportRequest(@NonNull ThreadCommentComponentDTO input, @NonNull String username, @NonNull List<String> groups) {
         final Integer threadId = input.getThreadId();
-        final ThreadComponentDTO thread = this.getDetailedSupportRequest(input.getAuthor(), group, threadId);
+        final ThreadComponentDTO thread = this.getDetailedSupportRequest(input.getAuthor(), groups, threadId);
+        if (Objects.isNull(thread)) {
+            logger.warn("Support request {} does not exist", threadId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Support request at id %s does not exist", threadId));
+        }
+        if (!Utility.listContainSharedElement(groups, Constants.MODERATION_TEAM) && !thread.getAuthor().equals(username)) {
+            logger.warn("User {} cannot close this support request", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to close this support request");
+        }
         if (thread.getStatus().equals(Constants.CLOSED_STATUS)) {
             logger.warn("Support request {} is already closed", threadId);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format("Support request at id %s is already closed", threadId));
@@ -63,9 +82,17 @@ public class DiscussionsComponent {
         return ThreadCommentComponentDTO.builder().build();
     }
 
-    public ThreadCommentComponentDTO reopenSupportRequest(@NonNull ThreadCommentComponentDTO input, @NonNull String group) {
+    public ThreadCommentComponentDTO reopenSupportRequest(@NonNull ThreadCommentComponentDTO input, @NonNull String username, @NonNull List<String> groups) {
         final Integer threadId = input.getThreadId();
-        final ThreadComponentDTO thread = this.getDetailedSupportRequest(input.getAuthor(), group, threadId);
+        final ThreadComponentDTO thread = this.getDetailedSupportRequest(input.getAuthor(), groups, threadId);
+        if (Objects.isNull(thread)) {
+            logger.warn("Support request {} does not exist", threadId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Support request at id %s does not exist", threadId));
+        }
+        if (!Utility.listContainSharedElement(groups, Constants.MODERATION_TEAM) && !thread.getAuthor().equals(username)) {
+            logger.warn("User {} cannot re-open this support request", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to re-open this support request");
+        }
         if (thread.getStatus().equals(Constants.OPEN_STATUS)) {
             logger.warn("Support request {} is already open", threadId);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format("Support request at id %s is already open", threadId));
@@ -103,19 +130,23 @@ public class DiscussionsComponent {
         final Integer threadId = thread.getThreadId();
         if (thread.getStatus().equals(Constants.CLOSED_STATUS)) {
             logger.warn("Discussion thread {} is closed, so no further comments can be made.", threadId);
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format("Discussion thread at id %s does not exist, so no further comments can be made.", threadId));
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format("Discussion thread at id %s is closed, so no further comments can be made.", threadId));
         }
         return discussionsBuilder.addDiscussionComment(comment);
     }
 
-    public ThreadCommentComponentDTO closeDiscussion(@NonNull ThreadCommentComponentDTO input, @NonNull String group) {
+    public ThreadCommentComponentDTO closeDiscussion(@NonNull ThreadCommentComponentDTO input, @NonNull List<String> groups) {
         final Integer threadId = input.getThreadId();
         final ThreadComponentDTO thread = this.getDetailedDiscussion(threadId);
+        if (Objects.isNull(thread)) {
+            logger.warn("Discussion thread {} does not exist", threadId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Discussion thread at id %s does not exist", threadId));
+        }
         if (thread.getStatus().equals(Constants.CLOSED_STATUS)) {
             logger.warn("Discussion {} is already closed", threadId);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format("Discussion at id %s is already closed", threadId));
         }
-        if (!group.equals("admin")) {
+        if (!Utility.listContainSharedElement(groups, Constants.MODERATION_TEAM)) {
             logger.warn("User {} cannot close this discussion, only administrators can close it", input.getAuthor());
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to close this discussion");
         }
@@ -143,13 +174,26 @@ public class DiscussionsComponent {
     }
 
     public ThreadCommentComponentDTO addBugReportComment(@NonNull ThreadCommentComponentDTO comment) {
+        final Integer threadId = comment.getThreadId();
         final ThreadComponentDTO thread = this.getDetailedBugReport(comment.getThreadId());
+        if (Objects.isNull(thread)) {
+            logger.warn("Bug Report {} does not exist", threadId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Bug Report at id %s does not exist", threadId));
+        }
         return discussionsBuilder.addBugReportComment(comment);
     }
 
-    public ThreadCommentComponentDTO closeBugReport(@NonNull ThreadCommentComponentDTO input) {
+    public ThreadCommentComponentDTO closeBugReport(@NonNull ThreadCommentComponentDTO input, @NonNull String username, @NonNull List<String> groups) {
         final Integer threadId = input.getThreadId();
-        final ThreadComponentDTO thread = this.getDetailedDiscussion(threadId);
+        final ThreadComponentDTO thread = this.getDetailedBugReport(threadId);
+        if (Objects.isNull(thread)) {
+            logger.warn("Bug Report {} does not exist", threadId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Bug Report at id %s does not exist", threadId));
+        }
+        if (!Utility.listContainSharedElement(groups, Constants.MODERATION_TEAM) && !thread.getAuthor().equals(username)) {
+            logger.warn("User {} cannot close this bug report", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to close this bug report");
+        }
         if (thread.getStatus().equals(Constants.CLOSED_STATUS)) {
             logger.warn("Bug Report {} is already closed", threadId);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format("Bug Report at id %s is already closed", threadId));
@@ -160,9 +204,17 @@ public class DiscussionsComponent {
         return ThreadCommentComponentDTO.builder().build();
     }
 
-    public ThreadCommentComponentDTO reopenBugReport(@NonNull ThreadCommentComponentDTO input) {
+    public ThreadCommentComponentDTO reopenBugReport(@NonNull ThreadCommentComponentDTO input, @NonNull String username, @NonNull List<String> groups) {
         final Integer threadId = input.getThreadId();
-        final ThreadComponentDTO thread = this.getDetailedDiscussion(threadId);
+        final ThreadComponentDTO thread = this.getDetailedBugReport(threadId);
+        if (Objects.isNull(thread)) {
+            logger.warn("Bug Report {} does not exist", threadId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Bug Report at id %s does not exist", threadId));
+        }
+        if (!Utility.listContainSharedElement(groups, Constants.MODERATION_TEAM) && !thread.getAuthor().equals(username)) {
+            logger.warn("User {} cannot re-open this bug report", username);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You are not permitted to re-open this bug report");
+        }
         if (thread.getStatus().equals(Constants.OPEN_STATUS)) {
             logger.warn("Bug Report {} is already open", threadId);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format("Bug Report at id %s is already open", threadId));

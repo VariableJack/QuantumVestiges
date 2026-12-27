@@ -70,10 +70,10 @@ public class DiscussionsActivity {
         @AuthenticationPrincipal Jwt jwt,
         @NonNull @RequestParam Integer threadId) throws AccessDeniedException {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         logger.info("Beginning to process getDetailedSupportRequest for user {} and ID {}", username, threadId);
         final ThreadActivityDTO supportRequest = discussionsActivityConverter
-            .convertThreadComponentDTOToActivityDTO(discussionsComponent.getDetailedSupportRequest(username, group, threadId));
+            .convertThreadComponentDTOToActivityDTO(discussionsComponent.getDetailedSupportRequest(username, groups, threadId));
         logger.info("Finished processing getDetailedSupportRequest");
         return supportRequest;
     }
@@ -97,10 +97,11 @@ public class DiscussionsActivity {
         @AuthenticationPrincipal Jwt jwt,
         @NonNull @RequestBody ThreadCommentActivityDTO input) throws AccessDeniedException {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         logger.info("Beginning to process addSupportRequestComment for user {}, with input {}", username, input);
+        input.setAuthor(username);
         this.validateThreadComment(input, "Support Request");
-        final ThreadCommentComponentDTO output = discussionsComponent.addSupportRequestComment(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), group);
+        final ThreadCommentComponentDTO output = discussionsComponent.addSupportRequestComment(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), username, groups);
         final ThreadCommentActivityDTO supportRequestComment = discussionsActivityConverter.convertThreadCommentComponentDTOToActivityDTO(output);
         logger.info("Finished processing addSupportRequestComment");
         return supportRequestComment;
@@ -111,9 +112,10 @@ public class DiscussionsActivity {
         @AuthenticationPrincipal Jwt jwt,
         @NonNull @RequestBody ThreadCommentActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         logger.info("Beginning to process closeSupportRequest for user {}, with input {}", username, input);
-        final ThreadCommentComponentDTO output = discussionsComponent.closeSupportRequest(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), group);
+        input.setAuthor(username);
+        final ThreadCommentComponentDTO output = discussionsComponent.closeSupportRequest(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), username, groups);
         final ThreadCommentActivityDTO supportRequestComment = discussionsActivityConverter.convertThreadCommentComponentDTOToActivityDTO(output);
         logger.info("Finished processing closeSupportRequest");
         return supportRequestComment;
@@ -124,9 +126,10 @@ public class DiscussionsActivity {
         @AuthenticationPrincipal Jwt jwt,
         @NonNull @RequestBody ThreadCommentActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         logger.info("Beginning to process reopenSupportRequest for user {}, with input {}", username, input);
-        final ThreadCommentComponentDTO output = discussionsComponent.reopenSupportRequest(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), group);
+        input.setAuthor(username);
+        final ThreadCommentComponentDTO output = discussionsComponent.reopenSupportRequest(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), username, groups);
         final ThreadCommentActivityDTO supportRequestComment = discussionsActivityConverter.convertThreadCommentComponentDTOToActivityDTO(output);
         logger.info("Finished processing reopenSupportRequest");
         return supportRequestComment;
@@ -160,6 +163,7 @@ public class DiscussionsActivity {
         @NonNull @RequestBody ThreadActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
         logger.info("Beginning to process createDiscussion for user {}, with input {}", username, input);
+        input.setAuthor(username);
         this.validateThread(input, "Discussion");
         final ThreadComponentDTO convertedInput = discussionsActivityConverter.convertThreadActivityDTOToComponentDTO(input, username);
         final ThreadComponentDTO output = discussionsComponent.createDiscussion(convertedInput);
@@ -174,6 +178,7 @@ public class DiscussionsActivity {
         @NonNull @RequestBody ThreadCommentActivityDTO input) throws AccessDeniedException {
         final String username = jwt.getClaimAsString("username");
         logger.info("Beginning to process addDiscussionComment for user {}, with input {}", username, input);
+        input.setAuthor(username);
         this.validateThreadComment(input, "Discussion");
         final ThreadCommentComponentDTO output = discussionsComponent.addDiscussionComment(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username));
         final ThreadCommentActivityDTO discussionComment = discussionsActivityConverter.convertThreadCommentComponentDTOToActivityDTO(output);
@@ -186,9 +191,10 @@ public class DiscussionsActivity {
         @AuthenticationPrincipal Jwt jwt,
         @NonNull @RequestBody ThreadCommentActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         logger.info("Beginning to process closeDiscussion for user {}, with input {}", username, input);
-        final ThreadCommentComponentDTO output = discussionsComponent.closeDiscussion(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), group);
+        input.setAuthor(username);
+        final ThreadCommentComponentDTO output = discussionsComponent.closeDiscussion(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), groups);
         final ThreadCommentActivityDTO discussionComment = discussionsActivityConverter.convertThreadCommentComponentDTOToActivityDTO(output);
         logger.info("Finished processing closeDiscussion");
         return discussionComment;
@@ -222,6 +228,7 @@ public class DiscussionsActivity {
         @NonNull @RequestBody ThreadActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
         logger.info("Beginning to process createBugReport for user {}, with input {}", username, input);
+        input.setAuthor(username);
         this.validateThread(input, "Bug Report");
         final ThreadComponentDTO convertedInput = discussionsActivityConverter.convertThreadActivityDTOToComponentDTO(input, username);
         final ThreadComponentDTO output = discussionsComponent.createBugReport(convertedInput);
@@ -248,9 +255,10 @@ public class DiscussionsActivity {
         @AuthenticationPrincipal Jwt jwt,
         @NonNull @RequestBody ThreadCommentActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         logger.info("Beginning to process closeBugReport for user {}, with input {}", username, input);
-        final ThreadCommentComponentDTO output = discussionsComponent.closeBugReport(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username));
+        input.setAuthor(username);
+        final ThreadCommentComponentDTO output = discussionsComponent.closeBugReport(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), username, groups);
         final ThreadCommentActivityDTO bugReportComment = discussionsActivityConverter.convertThreadCommentComponentDTOToActivityDTO(output);
         logger.info("Finished processing closeBugReport");
         return bugReportComment;
@@ -261,9 +269,11 @@ public class DiscussionsActivity {
         @AuthenticationPrincipal Jwt jwt,
         @NonNull @RequestBody ThreadCommentActivityDTO input) {
         final String username = jwt.getClaimAsString("username");
-        final String group = jwt.getClaimAsStringList("cognito:groups").stream().filter(item -> item.equals("admin")).findFirst().orElse("user");
+        final List<String> groups = jwt.getClaimAsStringList("cognito:groups");
         logger.info("Beginning to process reopenBugReport for user {}, with input {}", username, input);
-        final ThreadCommentComponentDTO output = discussionsComponent.reopenBugReport(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username)); 
+        input.setAuthor(username);
+        this.validateThreadComment(input, "Bug Report");
+        final ThreadCommentComponentDTO output = discussionsComponent.reopenBugReport(discussionsActivityConverter.convertThreadCommentActivityDTOToComponentDTO(input, username), username, groups); 
         final ThreadCommentActivityDTO bugReportComment = discussionsActivityConverter.convertThreadCommentComponentDTOToActivityDTO(output);
         logger.info("Finished processing reopenBugReport");
         return bugReportComment;

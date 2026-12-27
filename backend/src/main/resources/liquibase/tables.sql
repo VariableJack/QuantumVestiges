@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS account_action_time (
 CREATE TABLE IF NOT EXISTS notification_types (
   notification_type_id INT AUTO_INCREMENT PRIMARY KEY,
   notification_type VARCHAR(64) NOT NULL UNIQUE,
-  frequency enum('WEEKLY', 'CUSTOM') NOT NULL,
+  frequency enum('WEEKLY', 'MONTHLY', 'CUSTOM') NOT NULL,
   email_template VARCHAR(64) NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS user_notification_preferences (

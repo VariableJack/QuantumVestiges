@@ -59,7 +59,7 @@ public class ProductsComponent {
     public ProductComponentDTO getProductById(@NonNull Long productId) {
         final ProductComponentDTO output = productsBuilder.getProductByFilters(ProductComponentDTO.builder().productId(productId).build());
         if (Objects.isNull(output)) {
-            logger.warn("Game {} does not exist", productId);
+            logger.warn("Product {} does not exist", productId);
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Product at id %s does not exist", productId));
         }
         final List<String> fileNames = new ArrayList<>();
@@ -101,6 +101,10 @@ public class ProductsComponent {
             .productId(productId)
             .build();
         final ProductComponentDTO product = productsBuilder.getProductByFilters(filter);
+        if (Objects.isNull(product)) {
+            logger.warn("Product {} does not exist", productId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Product at id %s does not exist", productId));
+        }
         return productsBuilder.getFileNamesForProduct(product.getProductName());
     }
 
@@ -130,7 +134,7 @@ public class ProductsComponent {
     public void updateProduct(@NonNull ProductComponentDTO input, @NonNull String username) {
         // TODO - allow asset files to be added or removed, and the thumbnail file to be changed
         final ProductComponentDTO product = productsBuilder.getProductByFilters(input);
-        final String productName = product.getProductName();
+        final String productName = input.getProductName();
         if (Objects.isNull(product)) {
             logger.warn("Product {} does not exist", productName);
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Product with name %s does not exist", productName));

@@ -1,6 +1,7 @@
 package com.gamerparadise.shared;
 
 import java.time.Duration;
+import java.util.List;
 
 public class Constants {
     // Time constants
@@ -24,4 +25,13 @@ public class Constants {
     // Product status constants
     public final static String DEVELOPMENT = "DEVELOPMENT";
     public final static String RELEASE = "RELEASE";
+    // UAC constants
+    public final static String USER = "User";
+    public final static String CONTENT_CREATOR = "Content Creator";
+    public final static String MODERATOR = "Moderator";
+    public final static String VIDEO_GAME_DEVELOPER = "Video Game Developer";
+    public final static String ADMINISTRATOR = "Administrator";
+
+    public final static List<String> MODERATION_TEAM = List.of(ADMINISTRATOR, MODERATOR);
+    public final static List<String> DEVELOPMENT_TEAM = List.of(ADMINISTRATOR, VIDEO_GAME_DEVELOPER);
 }
