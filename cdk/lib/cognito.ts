@@ -81,5 +81,32 @@ export class CognitoStack extends Stack {
                 },
             },
         )
+        const groups = [{
+            groupName: 'User',
+            description: 'Standard User',
+        },
+        {
+            groupName: 'Content Creator',
+            description: `Officially branded Content Creator for ${SERVICE_PREFIX}, streaming content on Youtube and/or Twitch`,
+        },
+        {
+            groupName: 'Moderator',
+            description: `Official Moderator for ${SERVICE_PREFIX}`,
+        },
+        {
+            groupName: 'Video Game Developer',
+            description: `Official Developer recognized by ${SERVICE_PREFIX}`,
+        },
+        {
+            groupName: 'Administrator',
+            description: `Official Administrator recognized by ${SERVICE_PREFIX}. Contains full permissions`,
+        },]
+        groups.forEach(group => {
+          new cfn.CfnUserPoolGroup(this, `Group_${group.groupName}`, {
+            userPoolId: userPool.userPoolId, // resolved at deploy time
+            groupName: group.groupName,
+            description: group.description || '',
+          });
+        })
     }
 }
