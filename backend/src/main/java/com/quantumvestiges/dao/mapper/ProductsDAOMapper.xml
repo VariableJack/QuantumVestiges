@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.quantumvestiges.dao.mapper.ProductsDAOMapper">
+    <resultMap id="ProductResultMap" type="ProductDAODTO">
+        <id property="productId" column="product_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="parentProductId" column="parent_product_id"/>
+        <result property="productType" column="product_type"/>
+        <result property="franchiseId" column="franchise_id"/>
+        <result property="franchiseName" column="franchise_name"/>
+        <result property="description" column="description"/>
+        <result property="thumbnail" column="thumbnail"/>
+        <result property="assets" column="assets"/>
+        <result property="releaseDate" column="release_date"/>
+        <result property="owner" column="owner"/>
+        <result property="releaseState" column="release_state"/>
+        <result property="price" column="price"/>
+    </resultMap>
+
+    <select id="getProducts" parameterType="ProductDAODTO" resultMap="ProductResultMap">
+        SELECT
+            products.product_id,
+            products.product_name,
+            products.parent_product_id,
+            products.product_type,
+            products.franchise_id,
+            products.franchise_name,
+            products.description,
+            products.thumbnail,
+            products.assets,
+            products.release_date,
+            users.username as owner,
+            products.release_state,
+            products.price
+        FROM products
+        JOIN users ON users.user_id = products.owner
+        WHERE franchise_id = #{franchiseId};
+    </select>
+
+    <select id="getProductByFilters" parameterType="ProductDAODTO" resultMap="ProductResultMap">
+        SELECT
+            products.product_id,
+            products.product_name,
+            products.parent_product_id,
+            products.product_type,
+            products.franchise_id,
+            products.franchise_name,
+            products.description,
+            products.thumbnail,
+            products.assets,
+            products.release_date,
+            users.username as owner,
+            products.release_state,
+            products.price
+        FROM products
+        JOIN users ON users.user_id = products.owner
+        <where>
+        <if test="product.productId != null">
+            AND product_id = #{product.productId}
+        </if>
+        <if test="product.productName != null">
+            AND product_name = #{product.productName}
+        </if>
+        </where>
+        ;
+    </select>
+
+    <insert id="insertProduct" parameterType="ProductDAODTO"
+        useGeneratedKeys="true" keyColumn="product_id" keyProperty="productId">
+        INSERT INTO products(
+            product_name,
+            parent_product_id,
+            product_type,
+            franchise_id,
+            franchise_name,
+            description,
+            thumbnail,
+            assets,
+            <if test="product.releaseDate != null">
+                releaseDate,
+            </if>
+            release_state,
+            owner,
+            price
+        )
+        SELECT #{product.productName},
+            #{product.parentProductId},
+            #{product.productType},
+            #{product.franchiseId},
+            #{product.franchiseName},
+            #{product.description},
+            #{product.thumbnail},
+            #{product.assets},
+            <if test="product.releaseDate != null">
+                #{product.releaseDate},
+            </if>
+            #{product.releaseState},
+            user_id,
+            #{product.price}
+         FROM users WHERE username = #{product.owner};
+    </insert>
+
+    <insert id="setOrUpdateReleaseSchedule" parameterType="ProductDAODTO"
+        useGeneratedKeys="true" keyColumn="product_id" keyProperty="productId">
+        INSERT INTO release_schedule(
+            product_id,
+            release_date
+        )
+        VALUES(
+            #{product.productId},
+            #{product.releaseDate}
+        ) ON DUPLICATE ;
+    </insert>
+
+    <select id="getProductsByOwner" parameterType="String" resultMap="ProductResultMap">
+        SELECT
+            products.product_id,
+            products.product_name,
+            products.parent_product_id,
+            products.product_type,
+            products.franchise_id,
+            products.franchise_name,
+            products.description,
+            products.thumbnail,
+            products.assets,
+            products.release_date,
+            users.username as owner,
+            products.release_state,
+            products.price
+        FROM products
+        JOIN users ON users.user_id = products.owner
+        WHERE username = #{username};
+    </select>
+
+    <update id="updateProduct" parameterType="ProductDAODTO">
+        UPDATE products SET
+            description = #{product.description},
+            thumbnail = #{product.thumbnail},
+            assets = #{product.assets},
+            <if test="product.releaseState == 'RELEASE'">
+                releaseDate = CURRENT_DATE(),
+            </if>
+            release_state = #{product.releaseState},
+            price = #{product.price}
+        WHERE product_id = #{product.productId};
+    </update>
+</mapper>
